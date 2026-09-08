@@ -124,6 +124,45 @@ module ⊔-syn-preserves-join-counterexample where
       ϕ⊔⊑υ⊔ = f s₁e s₂e min₁ min₂
   in ⊑ₛ.⊐⇒⋢ {x = ϕ⊔} {υ⊔} ⊔-syn-preserves-join-counterexample ϕ⊔⊑υ⊔
 
+-- Paper: Counterexample 4.2 lem:exact-not-exist (Non-existence of all exact synthesis slices).
+¬exact-exists
+  : ¬ (∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} (υ : ⌊ τ ⌋) → ExactSynSlice D ◂ υ)
+
+module ¬exact-exists-counterexample where
+  open Eq using (refl)
+  open ⊔-syn-preserves-join-counterexample using (D; υ₁; υ₂)
+
+  υ : ⌊ (* ⇒ *) × (* ⇒ *) ⌋
+  υ = (* ⇒ □) × (□ ⇒ *) isSlice ⊑× (⊑⇒ ⊑* ⊑□) (⊑⇒ ⊑□ ⊑*)
+
+  same-query : υ .↓ ≡ (υ₁ ⊔ₛ υ₂) .↓
+  same-query = refl
+
+  go : ∀ {γ : Assms} {σ : Exp} {ψ : Typ}
+     → γ ⊑ ((* ⇒ *) ∷ [])
+     → σ ⊑ (0 & 0)
+     → 0 , γ ⊢ σ ⇑ ψ
+     → ((* ⇒ □) × (□ ⇒ *)) ⊑ ψ
+     → ψ ⊑ ((* ⇒ □) × (□ ⇒ *))
+     → Data.Empty.⊥
+  go (⊑∷ _ ⊑[])           ⊑□                 ⇑□                                 ()
+  go (⊑∷ _ ⊑[])           (⊑& ⊑□   ⊑□)   (⇑& ⇑□          ⇑□)                    (⊑× () _)
+  go (⊑∷ _ ⊑[])           (⊑& ⊑□   ⊑Var) (⇑& ⇑□          (⇑Var refl))           (⊑× () _)
+  go (⊑∷ _ ⊑[])           (⊑& ⊑Var ⊑□)   (⇑& (⇑Var refl) ⇑□)                    (⊑× _ ())
+  go (⊑∷ ⊑□ ⊑[])          (⊑& ⊑Var ⊑Var) (⇑& (⇑Var refl) (⇑Var refl))           (⊑× () _)
+  go (⊑∷ (⊑⇒ ⊑□ ⊑□) ⊑[])  (⊑& ⊑Var ⊑Var) (⇑& (⇑Var refl) (⇑Var refl))           (⊑× (⊑⇒ () _) _)
+  go (⊑∷ (⊑⇒ ⊑□ ⊑*) ⊑[])  (⊑& ⊑Var ⊑Var) (⇑& (⇑Var refl) (⇑Var refl))           (⊑× (⊑⇒ () _) _)
+  go (⊑∷ (⊑⇒ ⊑* ⊑□) ⊑[])  (⊑& ⊑Var ⊑Var) (⇑& (⇑Var refl) (⇑Var refl))           (⊑× _ (⊑⇒ _ ()))
+  go (⊑∷ (⊑⇒ ⊑* ⊑*) ⊑[])  (⊑& ⊑Var ⊑Var) (⇑& (⇑Var refl) (⇑Var refl)) _         (⊑× (⊑⇒ _ ()) _)
+
+  no-exact : ¬ (ExactSynSlice D ◂ υ)
+  no-exact (s , ex) =
+    go (fstₛ (s .progₛ) .proof) (sndₛ (s .progₛ) .proof) (s .syn) (s .valid) ex
+
+¬exact-exists f =
+  let open ¬exact-exists-counterexample
+  in no-exact (f υ)
+
 -- Counterexample 3: ψ of MinFixedAssmsSynSlice has no global minimum.
 -- Case branches using different variables produce incomparable ψ values.
 --
