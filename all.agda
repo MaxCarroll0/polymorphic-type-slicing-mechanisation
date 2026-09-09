@@ -15,6 +15,7 @@ module all where
   import Semantics.Marking.FocusClassification
   import Slicing.Synthesis.Synthesis
   import Slicing.Synthesis.Decompositions
+  import Slicing.Synthesis.FixedAssmsDecompositions
   import Slicing.Synthesis.FixedAssmsCalc
   import Slicing.Synthesis.FixedAssmsSlicing
   import Slicing.Analysis.Analysis

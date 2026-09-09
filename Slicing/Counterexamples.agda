@@ -452,3 +452,118 @@ module upward-closure-counterexample where
       s'⊑s = Eq.subst (s' .Fix.expₛ .↓ ⊑_) t≡s s'⊑t
   in case s'⊑s of λ where
     (⊑case _ _ ())
+
+-- Dissertation: §8.5 Calculating Term-Minimal Slices (binder rules).
+-- The body of a minimal term-minimal λ: slice need not be a minimal term-minimal
+-- slice of the body derivation at its *original* context: the parent slices the
+-- annotation, and the body is minimal only relative to that sliced binder type.
+¬λ:-decomposes-at-full-ctx
+  : ¬ (∀ {n Γ e τ₁ τ₂} {wf : n ⊢wf τ₁} {D : n , (τ₁ ∷ Γ) ⊢ e ⇑ τ₂}
+         {υ₁ : ⌊ τ₁ ⌋} {υ₂ : ⌊ τ₂ ⌋}
+       → ((mλ , _) : Fix.MinFixedAssmsSynSlice (⇑λ: wf D) (υ₁ ⇒ₛ υ₂))
+       → ∃[ ϕ₁ ] Σ[ (m₂ , _) ∈ Fix.MinFixedAssmsSynSlice D υ₂ ]
+           mλ .Fix.expₛ .↓ ≡ λ: ϕ₁ ⇒ (m₂ .Fix.expₛ .↓))
+
+module λ:-full-ctx-counterexample where
+  open Eq using (refl)
+
+  Γ' : Assms
+  Γ' = (* × □) ∷ []
+
+  Dbody : 0 , ((* × *) ∷ Γ') ⊢ case □ of ⟨ 1 ⟩ · ⟨ 2 ⟩ ⇑ * × *
+  Dbody = ⇑case ⇑□ refl (⇑Var refl) (⇑Var refl) (~× ~* ~?₁)
+
+  D : 0 , Γ' ⊢ λ: (* × *) ⇒ (case □ of ⟨ 1 ⟩ · ⟨ 2 ⟩) ⇑ (* × *) ⇒ (* × *)
+  D = ⇑λ: (wf× wf* wf*) Dbody
+
+  υ : ⌊ (* × *) ⇒ (* × *) ⌋
+  υ = ⊥ₛ ⇒ₛ ⊤ₛ
+
+  mλ : Fix.FixedAssmsSynSlice D υ
+  mλ = ↑ (⊑λ (⊑× ⊑□ ⊑*) (⊑case ⊑□ ⊑Var ⊑Var))
+     ⇑ ↑ (⊑⇒ (⊑× ⊑□ ⊑*) (⊑× ⊑* ⊑*))
+     ∈ ⇑λ: (wf× wf□ wf*) (⇑case ⇑□ refl (⇑Var refl) (⇑Var refl) (~× ~?₂ ~?₁))
+     ⊒ ⊑⇒ ⊑□ (⊑× ⊑* ⊑*)
+
+  min-mλ : IsMinimal mλ
+  min-mλ t t⊑mλ with t .Fix.expₛ .proof | t⊑mλ
+  ... | ⊑□ | ⊑□ with t .Fix.syn | t .Fix.valid
+  ...   | ⇑□ | ()
+  min-mλ t t⊑mλ
+      | ⊑λ _ ⊑□ | ⊑λ _ ⊑□ with t .Fix.syn | t .Fix.valid
+  ...   | ⇑λ: _ ⇑□ | ⊑⇒ _ ()
+  min-mλ t t⊑mλ
+      | ⊑λ _ (⊑case ⊑□ ⊑□ ⊑□) | ⊑λ _ (⊑case ⊑□ ⊑□ ⊑□) with t .Fix.syn | t .Fix.valid
+  ...   | ⇑λ: _ (⇑case ⇑□ refl ⇑□ ⇑□ _) | ⊑⇒ _ ()
+  min-mλ t t⊑mλ
+      | ⊑λ _ (⊑case ⊑□ ⊑□ ⊑Var) | ⊑λ _ (⊑case ⊑□ ⊑□ ⊑Var) with t .Fix.syn | t .Fix.valid
+  ...   | ⇑λ: _ (⇑case ⇑□ refl ⇑□ (⇑Var refl) _) | ⊑⇒ _ (⊑× _ ())
+  min-mλ t t⊑mλ
+      | ⊑λ _ (⊑case ⊑□ ⊑Var ⊑□) | ⊑λ ⊑□ (⊑case ⊑□ ⊑Var ⊑□) with t .Fix.syn | t .Fix.valid
+  ...   | ⇑λ: _ (⇑case ⇑□ refl (⇑Var refl) ⇑□ _) | ⊑⇒ _ ()
+  min-mλ t t⊑mλ
+      | ⊑λ _ (⊑case ⊑□ ⊑Var ⊑□) | ⊑λ (⊑× ⊑□ _) (⊑case ⊑□ ⊑Var ⊑□) with t .Fix.syn | t .Fix.valid
+  ...   | ⇑λ: _ (⇑case ⇑□ refl (⇑Var refl) ⇑□ _) | ⊑⇒ _ (⊑× () _)
+  min-mλ t t⊑mλ
+      | ⊑λ _ (⊑case ⊑□ ⊑Var ⊑Var) | ⊑λ ⊑□ (⊑case ⊑□ ⊑Var ⊑Var) with t .Fix.syn | t .Fix.valid
+  ...   | ⇑λ: _ (⇑case ⇑□ refl (⇑Var refl) (⇑Var refl) _) | ⊑⇒ _ (⊑× _ ())
+  min-mλ t t⊑mλ
+      | ⊑λ _ (⊑case ⊑□ ⊑Var ⊑Var) | ⊑λ (⊑× ⊑□ ⊑□) (⊑case ⊑□ ⊑Var ⊑Var) with t .Fix.syn | t .Fix.valid
+  ...   | ⇑λ: _ (⇑case ⇑□ refl (⇑Var refl) (⇑Var refl) _) | ⊑⇒ _ (⊑× _ ())
+  min-mλ t t⊑mλ
+      | ⊑λ _ (⊑case ⊑□ ⊑Var ⊑Var) | ⊑λ (⊑× ⊑□ ⊑*) (⊑case ⊑□ ⊑Var ⊑Var) = refl
+
+  smaller : Fix.FixedAssmsSynSlice Dbody (⊤ₛ {a = * × *})
+  smaller = ↑ (⊑case ⊑□ ⊑Var ⊑□)
+          ⇑ ⊤ₛ
+          ∈ ⇑case ⇑□ refl (⇑Var refl) ⇑□ ~?₁
+          ⊒ ⊑× ⊑* ⊑*
+
+¬λ:-decomposes-at-full-ctx f
+  with f {υ₁ = ⊥ₛ} {υ₂ = ⊤ₛ} (mλ , min-mλ)
+  where open λ:-full-ctx-counterexample
+... | _ , (m₂ , min₂) , refl
+  with min₂ smaller (⊑case ⊑□ ⊑Var ⊑□)
+  where open λ:-full-ctx-counterexample
+...  | ()
+
+-- Dissertation: §8.5, the γ output of the term-minimal calculus.
+-- Conversely, a minimal term-minimal body does not compose: the binder type must
+-- itself be minimal for that body, which is what the calculus reads off γ.
+¬λ:-composes-from-min-body
+  : ¬ (∀ {n Γ e τ₁ τ₂} {wf : n ⊢wf τ₁} {D : n , (τ₁ ∷ Γ) ⊢ e ⇑ τ₂}
+         {υ₁ : ⌊ τ₁ ⌋} {υ₂ : ⌊ τ₂ ⌋}
+       → (s₂ : Fix.FixedAssmsSynSlice D υ₂) → IsMinimal s₂
+       → (ϕ₁ : ⌊ τ₁ ⌋) → υ₁ ⊑ₛ ϕ₁
+       → (s : Fix.FixedAssmsSynSlice (⇑λ: wf D) (υ₁ ⇒ₛ υ₂))
+       → s .Fix.expₛ .↓ ≡ λ: (ϕ₁ .↓) ⇒ (s₂ .Fix.expₛ .↓)
+       → IsMinimal s)
+
+module λ:-compose-counterexample where
+  open Eq using (refl)
+
+  Dbody : 0 , (* ∷ []) ⊢ * ⇑ *
+  Dbody = ⇑*
+
+  D : 0 , [] ⊢ λ: * ⇒ * ⇑ * ⇒ *
+  D = ⇑λ: wf* Dbody
+
+  s₂ : Fix.FixedAssmsSynSlice Dbody (⊤ₛ {a = *})
+  s₂ = ⊤ₛ ⇑ ⊤ₛ ∈ ⇑* ⊒ ⊑*
+
+  min-s₂ : IsMinimal s₂
+  min-s₂ t t⊑s₂ with t .Fix.expₛ .proof | t⊑s₂
+  ... | ⊑□ | ⊑□ with t .Fix.syn | t .Fix.valid
+  ...   | ⇑□ | ()
+  min-s₂ t t⊑s₂ | ⊑* | ⊑* = refl
+
+  s : Fix.FixedAssmsSynSlice D (⊥ₛ ⇒ₛ ⊤ₛ)
+  s = ⊤ₛ ⇑ ⊤ₛ ∈ ⇑λ: wf* ⇑* ⊒ ⊑⇒ ⊑□ ⊑*
+
+  s' : Fix.FixedAssmsSynSlice D (⊥ₛ ⇒ₛ ⊤ₛ)
+  s' = ↑ (⊑λ ⊑□ ⊑*) ⇑ ↑ (⊑⇒ ⊑□ ⊑*) ∈ ⇑λ: wf□ ⇑* ⊒ ⊑⇒ ⊑□ ⊑*
+
+¬λ:-composes-from-min-body f
+  with f {υ₁ = ⊥ₛ} s₂ min-s₂ ⊤ₛ ⊑□ s refl s' (⊑λ ⊑□ ⊑*)
+  where open λ:-compose-counterexample
+...  | ()
