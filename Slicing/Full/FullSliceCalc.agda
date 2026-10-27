@@ -6,7 +6,8 @@ open import Core
 open import Core.Typ.Lift using
   (unmatch⇒-min; unmatch×-min; unmatch+-min; ann-⇒-plain)
 open import Semantics.Statics
-open import Slicing.Synthesis.FixedAssmsCalc using (_◂_⤳_⇑_⊣_)
+open import Slicing.Synthesis.FixedAssmsSynthesis using
+  (MinJointFixedAssmsSynSlice; joint-σ; joint-γ)
 
 -- Inductive calculation of full synthesis slices.  The two judgments walk
 -- synthesis and analysis positions respectively, while carrying the same
@@ -33,10 +34,9 @@ mutual
 
   data _,_◂_⤳_∣_⊣_ {n} {Γ₀} where
 
-    minS○ : ∀ {e τ} {D : n , Γ₀ ⊢ e ⇑ τ}
-              {u : ⌊ τ ⌋} {σ : ⌊ e ⌋} {ψ : ⌊ τ ⌋} {γ : ⌊ Γ₀ ⌋}
-          → D ◂ u ⤳ σ ⇑ ψ ⊣ γ
-          → s○ , D ◂ u ⤳ ○ₖ ∣ σ ⊣ γ
+    minS○ : ∀ {e τ} {D : n , Γ₀ ⊢ e ⇑ τ} {u : ⌊ τ ⌋}
+          → (f : MinJointFixedAssmsSynSlice D u)
+          → s○ , D ◂ u ⤳ ○ₖ ∣ (joint-σ f) ⊣ (joint-γ f)
 
     minSι₁ : ∀ {C n_f Γ e τᵢ τ}
                 {Cls : n , Γ₀ ⊢ C at synPos τᵢ ▷ n_f , Γ [ ⇒mode τ ]}
@@ -103,10 +103,9 @@ mutual
                 {D : n_f , Γ ⊢ e ⇑ τ}
                 {u : ⌊ τ ⌋} {κ : ⌊ C ⌋} {uₒ : ⌊ τ₁ ⌋}
                 {γ' : ⌊ Γ₀ ⌋} {σ : ⌊ e ⌋}
-                {σ₁ : ⌊ e₁ ⌋} {ψ₁ : ⌊ τ₀ ⌋} {γ₁ : ⌊ Γ₀ ⌋}
             → Cls , D ◂ u ⤳ κ ∣ σ ⇓ uₒ ⊣ γ'
-            → D₁ ◂ unmatch⇒-min {τ₀} eq uₒ ⊥ₛ ⤳ σ₁ ⇑ ψ₁ ⊣ γ₁
-            → s∘₂ D₁ eq Cls , D ◂ u ⤳ σ₁ ∘₂ₖ κ ∣ σ ⊣ (γ₁ ⊔ₛ γ')
+            → (f : MinJointFixedAssmsSynSlice D₁ (unmatch⇒-min {τ₀} eq uₒ ⊥ₛ))
+            → s∘₂ D₁ eq Cls , D ◂ u ⤳ (joint-σ f) ∘₂ₖ κ ∣ σ ⊣ ((joint-γ f) ⊔ₛ γ')
 
     minSλ: : ∀ {C n_f Γ e τ₁ τ₂ τ}
                 {wf : n ⊢wf τ₁}
@@ -139,11 +138,10 @@ mutual
                  {D : n_f , Γ ⊢ e ⇑ τ}
                  {u : ⌊ τ ⌋} {κ : ⌊ C ⌋} {σ : ⌊ e ⌋}
                  {φ : ⌊ τ' ⌋} {γ₂ : ⌊ Γ₀ ⌋}
-                 {σ₁ : ⌊ e₁ ⌋} {ψ₁ : ⌊ τ' ⌋} {γ₁ : ⌊ Γ₀ ⌋}
              → Cls , D ◂ u ⤳ κ ∣ σ ⊣ (φ ∷ₛ γ₂)
-             → D₁ ◂ φ ⤳ σ₁ ⇑ ψ₁ ⊣ γ₁
+             → (f : MinJointFixedAssmsSynSlice D₁ φ)
              → sdef₂ D₁ Cls , D ◂ u
-               ⤳ def₂ₖ σ₁ κ ∣ σ ⊣ (γ₁ ⊔ₛ γ₂)
+               ⤳ def₂ₖ (joint-σ f) κ ∣ σ ⊣ ((joint-γ f) ⊔ₛ γ₂)
 
     minScase₀ : ∀ {C e₁ e₂ n_f Γ e τ₀ τ₁ τ₂ τ₁' τ₂' τ}
                   {Cls : n , Γ₀ ⊢ C at synPos τ₀ ▷ n_f , Γ [ ⇒mode τ ]}
@@ -163,11 +161,10 @@ mutual
                   {D : n_f , Γ ⊢ e ⇑ τ}
                   {u : ⌊ τ ⌋} {κ : ⌊ C ⌋} {σ : ⌊ e ⌋}
                   {φ₁ : ⌊ τ₁ ⌋} {γ₁ : ⌊ Γ₀ ⌋}
-                  {σ₀ : ⌊ e₀ ⌋} {ψ₀ : ⌊ τ₀ ⌋} {γ₀ : ⌊ Γ₀ ⌋}
               → Cls , D ◂ u ⤳ κ ∣ σ ⊣ (φ₁ ∷ₛ γ₁)
-              → D₀ ◂ unmatch+-min {τ₀} eq φ₁ ⊥ₛ ⤳ σ₀ ⇑ ψ₀ ⊣ γ₀
+              → (f : MinJointFixedAssmsSynSlice D₀ (unmatch+-min {τ₀} eq φ₁ ⊥ₛ))
               → scase₁ D₀ eq Cls d₂ con , D ◂ u
-                ⤳ case₁ₖ σ₀ κ ⊥ₛ ∣ σ ⊣ (γ₀ ⊔ₛ γ₁)
+                ⤳ case₁ₖ (joint-σ f) κ ⊥ₛ ∣ σ ⊣ ((joint-γ f) ⊔ₛ γ₁)
 
     minScase₂ : ∀ {e₀ e₁ C n_f Γ e τ₀ τ₁ τ₂ τ₁' τ₂' τ}
                   {D₀ : n , Γ₀ ⊢ e₀ ⇑ τ₀}
@@ -178,11 +175,10 @@ mutual
                   {con : τ₁' ~ τ₂'} {D : n_f , Γ ⊢ e ⇑ τ}
                   {u : ⌊ τ ⌋} {κ : ⌊ C ⌋} {σ : ⌊ e ⌋}
                   {φ₂ : ⌊ τ₂ ⌋} {γ₂ : ⌊ Γ₀ ⌋}
-                  {σ₀ : ⌊ e₀ ⌋} {ψ₀ : ⌊ τ₀ ⌋} {γ₀ : ⌊ Γ₀ ⌋}
               → Cls , D ◂ u ⤳ κ ∣ σ ⊣ (φ₂ ∷ₛ γ₂)
-              → D₀ ◂ unmatch+-min {τ₀} eq ⊥ₛ φ₂ ⤳ σ₀ ⇑ ψ₀ ⊣ γ₀
+              → (f : MinJointFixedAssmsSynSlice D₀ (unmatch+-min {τ₀} eq ⊥ₛ φ₂))
               → scase₂ D₀ eq d₁ Cls con , D ◂ u
-                ⤳ case₂ₖ σ₀ ⊥ₛ κ ∣ σ ⊣ (γ₀ ⊔ₛ γ₂)
+                ⤳ case₂ₖ (joint-σ f) ⊥ₛ κ ∣ σ ⊣ ((joint-γ f) ⊔ₛ γ₂)
 
   data _,_◂_⤳_∣_⇓_⊣_ {n} {Γ₀} where
 
@@ -270,11 +266,10 @@ mutual
                  {D : n_f , Γ ⊢ e ⇑ τ}
                  {u : ⌊ τ ⌋} {κ : ⌊ C ⌋} {σ : ⌊ e ⌋}
                  {uᵢ : ⌊ τ_b ⌋} {φ : ⌊ τ' ⌋} {γ₂ : ⌊ Γ₀ ⌋}
-                 {σ₁ : ⌊ e₁ ⌋} {ψ₁ : ⌊ τ' ⌋} {γ₁ : ⌊ Γ₀ ⌋}
              → Cls , D ◂ u ⤳ κ ∣ σ ⇓ uᵢ ⊣ (φ ∷ₛ γ₂)
-             → D₁ ◂ φ ⤳ σ₁ ⇑ ψ₁ ⊣ γ₁
+             → (f : MinJointFixedAssmsSynSlice D₁ φ)
              → adef₂ D₁ Cls , D ◂ u
-               ⤳ def₂ₖ σ₁ κ ∣ σ ⇓ uᵢ ⊣ (γ₁ ⊔ₛ γ₂)
+               ⤳ def₂ₖ (joint-σ f) κ ∣ σ ⇓ uᵢ ⊣ ((joint-γ f) ⊔ₛ γ₂)
 
     minAcase₀ : ∀ {C e₁ e₂ n_f Γ e τ₀ τ₁ τ₂ τ_b τ}
                   {Cls : n , Γ₀ ⊢ C at synPos τ₀ ▷ n_f , Γ [ ⇒mode τ ]}
@@ -294,11 +289,10 @@ mutual
                   {D : n_f , Γ ⊢ e ⇑ τ}
                   {u : ⌊ τ ⌋} {κ : ⌊ C ⌋} {σ : ⌊ e ⌋}
                   {uᵢ : ⌊ τ_b ⌋} {φ₁ : ⌊ τ₁ ⌋} {γ₁ : ⌊ Γ₀ ⌋}
-                  {σ₀ : ⌊ e₀ ⌋} {ψ₀ : ⌊ τ₀ ⌋} {γ₀ : ⌊ Γ₀ ⌋}
               → Cls , D ◂ u ⤳ κ ∣ σ ⇓ uᵢ ⊣ (φ₁ ∷ₛ γ₁)
-              → D₀ ◂ unmatch+-min {τ₀} eq φ₁ ⊥ₛ ⤳ σ₀ ⇑ ψ₀ ⊣ γ₀
+              → (f : MinJointFixedAssmsSynSlice D₀ (unmatch+-min {τ₀} eq φ₁ ⊥ₛ))
               → acase₁ D₀ eq Cls d₂ , D ◂ u
-                ⤳ case₁ₖ σ₀ κ ⊥ₛ ∣ σ ⇓ uᵢ ⊣ (γ₀ ⊔ₛ γ₁)
+                ⤳ case₁ₖ (joint-σ f) κ ⊥ₛ ∣ σ ⇓ uᵢ ⊣ ((joint-γ f) ⊔ₛ γ₁)
 
     minAcase₂ : ∀ {e₀ e₁ C n_f Γ e τ₀ τ₁ τ₂ τ_b τ}
                   {D₀ : n , Γ₀ ⊢ e₀ ⇑ τ₀}
@@ -309,8 +303,7 @@ mutual
                   {D : n_f , Γ ⊢ e ⇑ τ}
                   {u : ⌊ τ ⌋} {κ : ⌊ C ⌋} {σ : ⌊ e ⌋}
                   {uᵢ : ⌊ τ_b ⌋} {φ₂ : ⌊ τ₂ ⌋} {γ₂ : ⌊ Γ₀ ⌋}
-                  {σ₀ : ⌊ e₀ ⌋} {ψ₀ : ⌊ τ₀ ⌋} {γ₀ : ⌊ Γ₀ ⌋}
               → Cls , D ◂ u ⤳ κ ∣ σ ⇓ uᵢ ⊣ (φ₂ ∷ₛ γ₂)
-              → D₀ ◂ unmatch+-min {τ₀} eq ⊥ₛ φ₂ ⤳ σ₀ ⇑ ψ₀ ⊣ γ₀
+              → (f : MinJointFixedAssmsSynSlice D₀ (unmatch+-min {τ₀} eq ⊥ₛ φ₂))
               → acase₂ D₀ eq d₁ Cls , D ◂ u
-                ⤳ case₂ₖ σ₀ ⊥ₛ κ ∣ σ ⇓ uᵢ ⊣ (γ₀ ⊔ₛ γ₂)
+                ⤳ case₂ₖ (joint-σ f) ⊥ₛ κ ∣ σ ⇓ uᵢ ⊣ ((joint-γ f) ⊔ₛ γ₂)

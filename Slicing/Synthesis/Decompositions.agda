@@ -17,7 +17,6 @@ open import Slicing.Synthesis.Synthesis
 -- compositional description of minimal synthesis slices - in particular the inductive calculi
 -- in Slicing.Synthesis.FixedAssmsCalc and the bounded sketch in Slicing.Synthesis.SynSliceCalc -
 -- modulo trivial adjustments for the bound/context discipline each calculus enforces.
--- Dissertation: §5.5 Decompositions.
 module Slicing.Synthesis.Decompositions where
 
 open ⊑ {A = Typ} using () renaming (refl to ⊑t-refl; trans to ⊑t-trans)
@@ -67,7 +66,6 @@ _&syn_ {D₁ = D₁} {D₂ = D₂}
   where γₛ⊔ = fstₛ ρₛ₁ ⊔ₛ fstₛ ρₛ₂
 ... | _ | _ = refl
 
--- Dissertation: Theorem 5.9 thm:min-prod-decomp (Case: Products), §5.5.
 -- Minimal product slices decompose into minimal component slices.
 min-prod-decomposability
   : ∀ {n Γ e₁ e₂ τ₁ τ₂}
@@ -412,7 +410,6 @@ defsyn {D₁ = D₁} {D₂ = D₂}
                        ⊑e-refl d₂' d₂)
   where γₛ⊔ = fstₛ ρₛ₁ ⊔ₛ (γ₂ isSlice γ₂⊑Γ)
 
--- Dissertation: Theorem 5.11 thm:min-def-decomp (Case: Bindings), §5.5.
 -- Again requires the body's used assumptions to not exceed those provided by the binding
 min-def-decomposability
   : ∀ {n Γ e' e τ' τ}
@@ -454,7 +451,7 @@ min-def-decomposability {D₁ = D₁} {D₂ = D₂} υ≢□ (mdef , min)
 -- Given sub-slices of a case scrutinee and both branches, construct a case slice.
 -- Like with funs/bindings: join outer assumptions of s₀, tl(s₁), tl(s₂)
 -- Scrutinee has query υ₁' +ₛ υ₂': branches hd types dervied from the scrutinee's
--- synthesized sum components 
+-- synthesized sum components
 -- Each branch head must use at most the information provided by the scrutinee:
 --   hdₛ (sᵢ ↓γₛ) ⊑ₛ s₀ .type
 -- The result type is a join of the branch types, requiring consistency from c.
@@ -597,4 +594,3 @@ min-case-decomposability {τ₁ = τ₁} {τ₂ = τ₂} {D = D} {D₁ = D₁} {
         | γ₀⊑ , σ₀'⊑ | _ , σ₁'⊑ | _ , σ₂'⊑ | tl₁⊑ | tl₂⊑
       = HasJoin.closure assms-join (HasJoin.closure assms-join γ₀⊑ tl₁⊑) tl₂⊑
         , ⊑case σ₀'⊑ σ₁'⊑ σ₂'⊑
-

@@ -46,4 +46,4 @@ The rule's \gamma-out is `γ_0 ⊔ γ-tail`, where γ\_0 is the scrutinee's used
 
 with γ-tail ⊑ Γ' for any (Γ', τ\_a ⊑ τ\_1, τ\_b ⊑ τ\_2) refinement that admits the same coverage (joint head + tail minimality).
 
-This is `MinBranchPairCover D₁ D₂ σ₁ σ₂ ς₁ ς₂ υ` from the `BranchPair` module. **Postulated for now** as `min-branch-pair-cover`, taking the per-branch starting minimal contexts (Phase-1's `ς_i ∷ₛ γ_i'`) as efficiency hints. The algorithm uses this existence postulate to supply the rule's `mbpc` premise; only the context-minimality aspect is non-trivially axiomatised.
+This is `MinCaseCover D m D₁ D₂ σ₀ σ₁ σ₂ υ` from the `BranchPair` module: a `CaseCover` paired with `IsMinCaseCover`. The `⇑case` rule of `FixedAssmsCalc` takes it as an explicit premise, `(mcc : MinCaseCover ...)`, and reads the rule's γ-out off `proj₁ mcc .γ-out`, so the cover is a coherence condition the derivation supplies rather than something the calculus constructs. `BranchPair` also declares an existence postulate `min-case-cover`, but nothing consumes it; the shipped artefact drops it (as the July artefact did) and the development still checks.

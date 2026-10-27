@@ -1,5 +1,4 @@
 -- Marking-side context classification, decomposition and composition.
--- Dissertation: §6.3 Marking.
 module Semantics.Marking.CtxMarking where
 
 open import Data.Nat hiding (_+_; _⊔_)

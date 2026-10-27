@@ -6,7 +6,6 @@ open import Core
 open import Agda.Builtin.FromNat using (Number; fromNat)
 
 -- Bidirectional typing relations Γ ⊢ e ⇑ τ (synthesis) and Γ ⊢ e ⇓ τ (analysis) for the core calculus.
--- Dissertation: §4.3 Typing Rules (figs:synthesis-rules, analysis-rules).
 module Semantics.Statics.Typing where
 
 -- TODO: ⇑ and ⇓ syntax

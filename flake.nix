@@ -48,59 +48,62 @@
             version = "0.1.0";
             src = ./.;
 
-            nativeBuildInputs = [ pkgs.agda ghcWithTS ];
+            nativeBuildInputs = [
+              pkgs.agda
+              ghcWithTS
+            ];
 
-          buildPhase = ''
-            runHook preBuild
+            buildPhase = ''
+              runHook preBuild
 
-            # Agda rewrites stdlib interfaces during checking; nix store is read-only.
-            stdlib="$NIX_BUILD_TOP/stdlib"
-            cp -r ${pkgs.agdaPackages.standard-library} "$stdlib"
-            chmod -R u+w "$stdlib"
+              # Agda rewrites stdlib interfaces during checking; nix store is read-only.
+              stdlib="$NIX_BUILD_TOP/stdlib"
+              cp -r ${pkgs.agdaPackages.standard-library} "$stdlib"
+              chmod -R u+w "$stdlib"
 
-            cat > "$NIX_BUILD_TOP/libraries" <<EOF
-            $stdlib/standard-library.agda-lib
-            EOF
+              cat > "$NIX_BUILD_TOP/libraries" <<EOF
+              $stdlib/standard-library.agda-lib
+              EOF
 
-            results="$out/TYPECHECK_RESULTS"
-            mkdir -p "$results"
-            set +e
-            agda \
-              --library-file="$NIX_BUILD_TOP/libraries" \
-              -W error \
-              all.agda 2>&1 | tee "$results/build.log"
-            status=''${PIPESTATUS[0]}
-            set -e
+              results="$out/TYPECHECK_RESULTS"
+              mkdir -p "$results"
+              set +e
+              agda \
+                --library-file="$NIX_BUILD_TOP/libraries" \
+                -W error \
+                all.agda 2>&1 | tee "$results/build.log"
+              status=''${PIPESTATUS[0]}
+              set -e
 
-            ts=$(date -u +%FT%TZ)
-            if [ "$status" -eq 0 ]; then
-              printf 'PASS  agda exit=0  %s\n' "$ts" > "$results/status"
-            else
-              printf 'FAIL  agda exit=%s  %s\n' "$status" "$ts" > "$results/status"
-            fi
+              ts=$(date -u +%FT%TZ)
+              if [ "$status" -eq 0 ]; then
+                printf 'PASS  agda exit=0  %s\n' "$ts" > "$results/status"
+              else
+                printf 'FAIL  agda exit=%s  %s\n' "$status" "$ts" > "$results/status"
+              fi
 
-            cp ${./scripts/scan-postulates-and-holes.hs} "$NIX_BUILD_TOP/Scan.hs"
-            ghc -O -tmpdir "$NIX_BUILD_TOP" -odir "$NIX_BUILD_TOP" -hidir "$NIX_BUILD_TOP" \
-              -L${tsAgdaLib} -ltree-sitter-agda \
-              -optl-Wl,-rpath,${tsAgdaLib} \
-              "$NIX_BUILD_TOP/Scan.hs" -o "$NIX_BUILD_TOP/scan-postulates-and-holes"
-            "$NIX_BUILD_TOP/scan-postulates-and-holes" . > "$results/postulates_and_holes.txt"
-            runHook postBuild
-          '';
+              cp ${./scripts/scan-postulates-and-holes.hs} "$NIX_BUILD_TOP/Scan.hs"
+              ghc -O -tmpdir "$NIX_BUILD_TOP" -odir "$NIX_BUILD_TOP" -hidir "$NIX_BUILD_TOP" \
+                -L${tsAgdaLib} -ltree-sitter-agda \
+                -optl-Wl,-rpath,${tsAgdaLib} \
+                "$NIX_BUILD_TOP/Scan.hs" -o "$NIX_BUILD_TOP/scan-postulates-and-holes"
+              "$NIX_BUILD_TOP/scan-postulates-and-holes" . > "$results/postulates_and_holes.txt"
+              runHook postBuild
+            '';
 
-          installPhase = ''
-            runHook preInstall
-            mkdir -p "$out/out"
-            find . \( -name '*.agda' -o -name '*.agda-lib' -o -name '*.agdai' \) \
-              -exec cp -p --parents -t "$out/out" {} +
-            runHook postInstall
-          '';
+            installPhase = ''
+              runHook preInstall
+              mkdir -p "$out/out"
+              find . \( -name '*.agda' -o -name '*.agda-lib' -o -name '*.agdai' \) \
+                -exec cp -p --parents -t "$out/out" {} +
+              runHook postInstall
+            '';
 
-          LC_ALL = "C.UTF-8";
+            LC_ALL = "C.UTF-8";
 
-          meta = {
-            description = "Type-check the Agda formalisation of type slicing";
-          };
+            meta = {
+              description = "Type-check the Agda formalisation of type slicing";
+            };
           };
         }
       );

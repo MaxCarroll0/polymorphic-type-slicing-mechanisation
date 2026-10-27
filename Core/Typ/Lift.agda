@@ -1,6 +1,5 @@
 -- Lifts type-level operations (constructors, sum projections, substitution, ∀-matching) to
 -- type slices, with monotonicity and precision-inversion lemmas for the unmatch helpers.
--- Dissertation: supports §4.1 Syntax & Relations, §4.2 Lattice Properties, and §8.5 Calculating
 -- Term-Minimal Slices (the unmatch / match-α operations).
 module Core.Typ.Lift where
 

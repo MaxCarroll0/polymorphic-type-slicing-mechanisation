@@ -18,10 +18,8 @@ open import Slicing.Synthesis.Decompositions
 open import Slicing.Synthesis.FixedAssmsSynthesis as Fix
 
 -- Counterexamples to candidate properties of synthesis and term-minimal slicing.
--- Dissertation: §5.5, §5.6, §8.3, §8.6.
 module Slicing.Counterexamples where
 
--- Dissertation: Counterexample 5.12 lem:exact-not-closed (Joins do not preserve exactness), §5.6.
 -- ⊔syn does not preserve exactness - ⇑□ allows arbitrary γ, so joining pollutes the assumptions.
 ¬⊔syn-closed
   : ¬ (∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ}
@@ -64,7 +62,6 @@ module ⊔-closure-counterexample where
   in ⊔-closed-counterexample ⋢
 
 
--- Dissertation: Counterexample 5.13 lem:join-not-tight (Joins do not preserve exactness,
 -- even under minimality), §5.6.
 ¬⊔syn-preserves-join
   : ¬ (∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ₁ υ₂}
@@ -257,7 +254,6 @@ module global-min-ψ-counterexample where
         | ⊑case ⊑□ ⊑Var ⊑Var with s .Fix.syn | s⊑ψ₂
     ...   | ⇑case ⇑□ _ (⇑Var refl) (⇑Var refl) _ | ⊑⇒ (⊑⇒ () _) _
 
--- Dissertation: Counterexample 5.10 lem:prod-not-minimal (Paired minimal slices are not
 -- necessarily minimal), §5.5.
 -- Counterexample 4: Naive product of minimal sub-slices (via &syn) is NOT
 -- always minimal. Naive join of contexts over-approximates when
@@ -330,7 +326,6 @@ module &syn-minimality-counterexample where
         min⊔ = f (m₁ , min₁) (m₂ , min₂)
 ...  | ()
 
--- Dissertation: Counterexample 8.3 lem:min-not-tmin (Minimal ⇏ Term-Minimal), §8.3.
 -- Consequence: min syn slices purely slicing the expression
 -- followed by slicing the context will not be complete
 ¬min-syn-is-min-fixedassms
@@ -361,7 +356,6 @@ module min-syn-not-fixedassms-counterexample where
         open &syn-minimality-counterexample
 ...  | ⊑case _ _ ()
 
--- Dissertation: Counterexample 8.5 lem:dual-mono-fails (Upwards Non-Monotonicity of
 -- Term-Minimal Slices), §8.6.
 -- Counterexample 6: MinFixedAssmsSynSlice is NOT upward-closed in the query.
 -- Increasing the query can switch which branch matters, giving incomparable slices.
@@ -453,7 +447,6 @@ module upward-closure-counterexample where
   in case s'⊑s of λ where
     (⊑case _ _ ())
 
--- Dissertation: §8.5 Calculating Term-Minimal Slices (binder rules).
 -- The body of a minimal term-minimal λ: slice need not be a minimal term-minimal
 -- slice of the body derivation at its *original* context: the parent slices the
 -- annotation, and the body is minimal only relative to that sliced binder type.
@@ -527,7 +520,6 @@ module λ:-full-ctx-counterexample where
   where open λ:-full-ctx-counterexample
 ...  | ()
 
--- Dissertation: §8.5, the γ output of the term-minimal calculus.
 -- Conversely, a minimal term-minimal body does not compose: the binder type must
 -- itself be minimal for that body, which is what the calculus reads off γ.
 ¬λ:-composes-from-min-body

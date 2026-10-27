@@ -19,7 +19,6 @@ open import Semantics.Statics
 open import Semantics.Graduality using (static-gradual-syn; syn-precision; static-gradual-ana; syn-unicity)
 -- SynSlice record (Definition 5.1), exact and minimal slices, join closure (Theorem 5.14),
 -- existence of minimal slices (Theorem 5.6), and monotonicity (Theorem 5.8).
--- Dissertation: §5 Synthesis Slices.
 module Slicing.Synthesis.Synthesis where
 
 instance
@@ -111,9 +110,6 @@ _↓s = proj₁
 minimality : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} → ((s , _) : MinSynSlice D ◂ υ) → IsMinimal s
 minimality = proj₂
 
--- Bounded minimality (BoundedIsMinimal, BoundedMinSynSlice)
--- is in Slicing.Synthesis.BoundedSynthesis
-
 -- Theorem 1: By using graduality we can construct a joined derivation
 --            This join must synthesise a more or equally specific type
 --            Hence, it is a valid SynSlice
@@ -134,7 +130,6 @@ syn-precision-prog -- (simple helpers)
 syn-precision-prog D ρₛ
   = syn-precision ((fstₛ ρₛ) .proof) ((sndₛ ρₛ) .proof) D
 
--- Dissertation: Theorem 5.14 thm:join-syn (Closure of Synthesis Slices under Join), §5.6.
 infixl 6 _⊔syn_
 _⊔syn_ : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ₁ υ₂}
          → SynSlice D ◂ υ₁ → SynSlice D ◂ υ₂ → SynSlice D ◂ υ₁ ⊔ₛ υ₂
@@ -229,7 +224,6 @@ postulate
            → (s : SynSlice D ◂ υ)
            → IsMinimal s ⊎ (Σ[ s' ∈ SynSlice D ◂ υ ] s' ⊏ˢ s)
 
--- Dissertation: Theorem 5.6 thm:min-exists (Existence of minimal slices), §5.3.
 -- Every SynSlice has a minimal SynSlice below it. By well-founded recursion on strict precision.
 minExists : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ : ⌊ τ ⌋}
             (s : SynSlice D ◂ υ)
@@ -245,7 +239,6 @@ minExists {D = D} {υ = υ} s = go s (⊏-wf-syn s)
     let ((m , min-m) , m⊑s') = go s' (rs s'⊏s)
     in (m , min-m) , ⊑.trans {A = Assms ∧ Exp} m⊑s' (proj₁ s'⊏s)
 
--- Dissertation: Theorem 5.8 thm:mono (Monotonicity of minimal slices), §5.3.
 -- Monotonicity: more precise type slice → more precise minimal slice
 mono : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ₁ υ₂ : ⌊ τ ⌋}
        → υ₁ ⊑ₛ υ₂

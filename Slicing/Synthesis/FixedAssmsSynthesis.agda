@@ -8,11 +8,12 @@ open import Function using (_on_)
 open import Core
 open import Semantics.Statics
 open import Semantics.Graduality using (static-gradual-syn; syn-precision)
-open import Slicing.Synthesis.Synthesis using (IsMinimal)
+open import Slicing.Synthesis.Synthesis using
+  (IsMinimal; SynSlice_◂_; MinSynSlice_◂_; ⊤-syn; minExists;
+   _↓γₛ; _↓σₛ; _↓σ⊑; _↓ϕₛ; _↓ϕ⊑)
 
 -- Term-minimal slices: the SynSlice specialisation that holds the assumption context fixed.
 -- Definitions 8.1, 8.2. Theorem 8.4 (existence)
--- Dissertation: §8.2 Term Slices, §8.3 Term-Minimality.
 module Slicing.Synthesis.FixedAssmsSynthesis where
 
 -- Fixed-context synthesis slice: full context, minimal expression
@@ -133,3 +134,73 @@ minFixedAssmsExists {D = D} {υ = υ} s = go s (⊏-wf-fixedassms s)
   go s (acc rs) | inj₂ (s' , s'⊏s) =
     let ((m , min-m) , m⊑s') = go s' (rs s'⊏s)
     in (m , min-m) , ⊑.trans {Exp} m⊑s' (proj₁ s'⊏s)
+
+-- Term-minimal (Γ fixed) paired with the minimal assumption slice that its
+-- expression needs: retype the fixed witness's own expression as a fresh
+-- synthesis problem and take its joint (Γ,e)-minimal slice.  AnaSliceCalc's
+-- leaves need both components: the fixed side bounds the expression against
+-- any Γ-fixed candidate, the joint side bounds the context against any
+-- candidate typing that same expression.  Built entirely from the existing
+-- generic existence theorems above and in Synthesis.agda — no new postulates.
+record MinJointFixedAssmsSynSlice {n : ℕ} {Γ : Assms} {e : Exp} {τ : Typ}
+                    (D : n , Γ ⊢ e ⇑ τ) (υ : ⌊ τ ⌋) : Set where
+  field
+    fixed     : FixedAssmsSynSlice D υ
+    fixed-min : IsMinimal fixed
+    joint     : SynSlice (fixed .syn) ◂ (↑ {A = Typ} (fixed .valid))
+    joint-min : IsMinimal joint
+open MinJointFixedAssmsSynSlice public
+
+minJointFixedAssmsExists
+  : ∀ {n Γ e τ} (D : n , Γ ⊢ e ⇑ τ) (υ : ⌊ τ ⌋)
+  → MinJointFixedAssmsSynSlice D υ
+minJointFixedAssmsExists D υ
+  with minFixedAssmsExists (FixedAssmsSynSlice.reindex (⊤-fixedassms-syn D) (⊤ₛ-max υ))
+... | (fx , fx-min) , _
+  with minExists (SynSlice_◂_.reindex (⊤-syn (fx .syn)) (⊤ₛ-max (↑ {A = Typ} (fx .valid))))
+... | (jt , jt-min) , _
+  = record { fixed = fx ; fixed-min = fx-min ; joint = jt ; joint-min = jt-min }
+
+-- The joint slice's expression/type are slices of the fixed witness's own
+-- (already-sliced) expression/type; compose the two slicings back down to
+-- single slices of the original expression/type.
+joint-σ : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} → MinJointFixedAssmsSynSlice D υ → ⌊ e ⌋
+joint-σ f = SynSlice_◂_.↓σₛ (f .joint) .↓ isSlice
+              ⊑.trans {Exp} (SynSlice_◂_.↓σ⊑ (f .joint)) (f .fixed .expₛ .proof)
+
+joint-γ : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} → MinJointFixedAssmsSynSlice D υ → ⌊ Γ ⌋
+joint-γ f = SynSlice_◂_.↓γₛ (f .joint)
+
+joint-ψ : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} → MinJointFixedAssmsSynSlice D υ → ⌊ τ ⌋
+joint-ψ f = (SynSlice_◂_.type (f .joint)) .↓ isSlice
+              ⊑.trans {Typ} (SynSlice_◂_.↓ϕ⊑ (f .joint)) (f .fixed .type .proof)
+
+joint-syn : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} (f : MinJointFixedAssmsSynSlice D υ)
+          → n , (joint-γ f) .↓ ⊢ (joint-σ f) .↓ ⇑ (joint-ψ f) .↓
+joint-syn f = SynSlice_◂_.syn (f .joint)
+
+joint-valid : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} (f : MinJointFixedAssmsSynSlice D υ)
+            → υ ⊑ₛ joint-ψ f
+joint-valid f = SynSlice_◂_.valid (f .joint)
+
+joint-synslice : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} (f : MinJointFixedAssmsSynSlice D υ)
+               → SynSlice D ◂ υ
+joint-synslice f = record
+  { progₛ = (joint-γ f) ,ₛ (joint-σ f) ; type = joint-ψ f
+  ; syn = joint-syn f ; valid = joint-valid f }
+
+-- The joint slice's expression is never smaller than the term-minimal one:
+-- weakening it up to the full context gives a Γ-fixed candidate, which by
+-- fixed-min's own minimality must equal the term-minimal expression exactly.
+joint-σ-fixed-≡ : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} (f : MinJointFixedAssmsSynSlice D υ)
+                 → (joint-σ f) .↓ ≡ (f .fixed .expₛ) .↓
+joint-σ-fixed-≡ f
+  with static-gradual-syn (⊑.refl {A = Assms}) (SynSlice_◂_.↓σ⊑ (f .joint)) (f .fixed .syn)
+... | ψ' , d' , ψ'⊑ψ
+  with f .fixed-min
+         ((joint-σ f) ⇑ (↑ (⊑.trans {Typ} ψ'⊑ψ (f .fixed .type .proof))) ∈ d'
+           ⊒ ⊑.trans {Typ} (joint-valid f)
+               (syn-precision ((joint-γ f) .proof) (⊑.refl {A = Exp}) d' (joint-syn f)))
+         (SynSlice_◂_.↓σ⊑ (f .joint))
+... | eq = Eq.sym eq
+

@@ -1,5 +1,7 @@
 open import Data.Nat using (ℕ)
 open import Data.Product using (_,_; proj₁; proj₂; Σ-syntax) renaming (_×_ to _∧_)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
+open import Induction.WellFounded using (WellFounded; Acc; acc)
 open import Function using (_on_)
 import Relation.Binary.Construct.On as On
 open import Core
@@ -86,15 +88,44 @@ MinSynTypeSlice Cls D u = Σ[ s ∈ SynTypeSlice Cls D u ] IsMinimal s
             , ⊑ₛ.refl {A = Assms} {x = ⊤ₛ} , Cls , D
   }
 
--- As for synthesis and analysis slices, every full slice has a minimal
--- slice below it.  A constructive calculation is deliberately separate.
+-- As for synthesis and analysis slices, every full slice has a minimal slice
+-- below it, by the same well-founded descent.  A constructive calculation is
+-- deliberately separate.
+private
+  _⊏ft_ : ∀ {n Γ₀ C n' Γ e τ τₚ}
+            {Cls : n , Γ₀ ⊢ C at synPos τₚ ▷ n' , Γ [ ⇒mode τ ]}
+            {D : n' , Γ ⊢ e ⇑ τ} {u : ⌊ τ ⌋}
+        → SynTypeSlice Cls D u → SynTypeSlice Cls D u → Set
+  _⊏ft_ = ⊑._⊏_ ⦃ syn-type-slice-precision ⦄
+
 postulate
-  minExistsFull :
+  ⊏-wf-full :
+    ∀ {n Γ₀ C n' Γ e τ τₚ}
+      {Cls : n , Γ₀ ⊢ C at synPos τₚ ▷ n' , Γ [ ⇒mode τ ]}
+      {D : n' , Γ ⊢ e ⇑ τ} {u : ⌊ τ ⌋}
+    → WellFounded (_⊏ft_ {Cls = Cls} {D = D} {u = u})
+  minimal?-full :
     ∀ {n Γ₀ C n' Γ e τ τₚ}
       {Cls : n , Γ₀ ⊢ C at synPos τₚ ▷ n' , Γ [ ⇒mode τ ]}
       {D : n' , Γ ⊢ e ⇑ τ} {u : ⌊ τ ⌋}
     → (s : SynTypeSlice Cls D u)
-    → Σ[ (m , _) ∈ MinSynTypeSlice Cls D u ] m ⊑ s
+    → IsMinimal s ⊎ (Σ[ s' ∈ SynTypeSlice Cls D u ] s' ⊏ft s)
+
+minExistsFull :
+  ∀ {n Γ₀ C n' Γ e τ τₚ}
+    {Cls : n , Γ₀ ⊢ C at synPos τₚ ▷ n' , Γ [ ⇒mode τ ]}
+    {D : n' , Γ ⊢ e ⇑ τ} {u : ⌊ τ ⌋}
+  → (s : SynTypeSlice Cls D u)
+  → Σ[ (m , _) ∈ MinSynTypeSlice Cls D u ] m ⊑ s
+minExistsFull {Cls = Cls} {D = D} {u = u} s = go s (⊏-wf-full s)
+  where
+  go : (s : SynTypeSlice Cls D u) → Acc (_⊏ft_ {Cls = Cls} {D = D} {u = u}) s
+     → Σ[ (m , _) ∈ MinSynTypeSlice Cls D u ] m ⊑ s
+  go s a        with minimal?-full s
+  go s _        | inj₁ min-s       = (s , min-s) , ⊑.refl {A = SynTypeSlice Cls D u} {x = s}
+  go s (acc rs) | inj₂ (s' , s'⊏s) =
+    let ((m , min-m) , m⊑s') = go s' (rs s'⊏s)
+    in (m , min-m) , ⊑.trans {A = SynTypeSlice Cls D u} {i = m} {j = s'} {k = s} m⊑s' (proj₁ s'⊏s)
 
 min-syn-type :
   ∀ {n Γ₀ C n' Γ e τ τₚ}
