@@ -11,6 +11,7 @@ module all where
   import Semantics.Marking.Judgment
   import Semantics.Marking.Metatheory
   import Semantics.Marking.CtxMarking
+  import Semantics.Marking.CtxMetatheory
   import Semantics.Marking.Embedding
   import Semantics.Marking.FocusClassification
   import Slicing.Synthesis.Synthesis
