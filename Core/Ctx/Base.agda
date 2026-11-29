@@ -1,5 +1,6 @@
 -- Typing-context syntax: one-hole expression contexts Ctx and their plugging operation plug C e.
 -- Dissertation: §4.4 Context Classification.
+-- POPL: §5.1 Context Syntax and Slice Lattice.
 module Core.Ctx.Base where
 
 open import Relation.Nullary using (¬_)

@@ -3,6 +3,7 @@
 -- instead. This is slightly less general for non-minimal slices, but for minimal slices any
 -- variable assumed □ is equivalent to omitting it entirely.
 -- Dissertation: §4.1 Syntax & Relations.
+-- POPL: §3.1 Syntax & Relations.
 module Core.Assms.Base where
 
 open import Data.List using (List; []; _∷_; length; map)

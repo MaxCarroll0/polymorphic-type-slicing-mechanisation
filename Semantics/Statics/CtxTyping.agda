@@ -8,6 +8,7 @@ open import Semantics.Statics.Typing
 -- Context classification Γ₀ ⊢ C at p ▷ Γ [ mode ] and the plug-decomposition / plug-composition
 -- theorems that connect classified contexts to expression typing.
 -- Dissertation: §4.4 Context Classification, Appendix A
+-- POPL: §5.2 The Context Typing Judgement; full rules in the supplement (Full Typing Rules).
 module Semantics.Statics.CtxTyping where
 
 -- The mode a context expects its focus to be in, carrying the focus type
@@ -303,6 +304,7 @@ PositionTyping n Γ e (synPos τ) = n , Γ ⊢ e ⇑ τ
 PositionTyping n Γ e (anaPos τ) = n , Γ ⊢ e ⇓ τ
 
 -- Dissertation: Theorem 4.11 thm:plug-decomposition (Plug Decomposition - Totality), §4.4.
+-- POPL: Theorem 5.2 (Plug Decomposition – Totality), §5.2.
 -- Generalised plug decomposition: for well-typed plug C e in any mode
 plug-decompose : ∀ {n Γ e} (C : Ctx) (p : Position) →
   PositionTyping n Γ (plug C e) p → PlugResult n Γ C e p
@@ -354,6 +356,7 @@ mutual
   plug-compose-ana (adef₂ d₁ cls) ft = ⇓def d₁ (plug-compose-ana cls ft)
 
 -- Dissertation: Theorem 4.12 thm:plug-composition (Plug Composition - Soundness), §4.4.
+-- POPL: Theorem 5.3 (Plug Composition – Soundness), §5.2.
 -- Generalised plug composition
 plug-compose : ∀ {n Γ n' Γ' C e p m}
   → n , Γ ⊢ C at p ▷ n' , Γ' [ m ]

@@ -11,8 +11,8 @@ open import Semantics.Graduality using (static-gradual-syn; syn-precision)
 open import Slicing.Synthesis.Synthesis using (IsMinimal)
 
 -- Term-minimal slices: the SynSlice specialisation that holds the assumption context fixed.
--- Definitions 8.1, 8.2. Theorem 8.4 (existence)
 -- Dissertation: §8.2 Term Slices, §8.3 Term-Minimality.
+-- POPL: §8.2 Term-Minimal Slices (Definitions 8.1, 8.2).
 module Slicing.Synthesis.FixedAssmsSynthesis where
 
 -- Fixed-context synthesis slice: full context, minimal expression

@@ -1,4 +1,5 @@
 -- Dissertation: §4.1 Syntax & Relations, §4.2 Lattice Properties.
+-- POPL: §3.1 Syntax & Relations, §3.2 Lattice Properties.
 module Core.Typ where
 open import Agda.Builtin.FromNat using (Number; fromNat)
 

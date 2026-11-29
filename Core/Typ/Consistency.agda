@@ -1,5 +1,6 @@
 -- Type consistency relation τ ~ τ' and its decidability.
 -- Dissertation: §4.1 Syntax & Relations (consistency, core-calculus.tex).
+-- POPL: §3.1.1 Consistency.
 module Core.Typ.Consistency where
 
 open import Data.Nat using (ℕ) renaming (_≟_ to _≟ℕ_)

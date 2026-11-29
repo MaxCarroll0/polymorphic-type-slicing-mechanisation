@@ -17,6 +17,7 @@ open import Slicing.Synthesis.BranchPair
 
 -- Inductive calculus generating term-minimal slices.
 -- Dissertation: §8.5 Calculating Term-Minimal Slices.
+-- POPL: §8.3 Calculating Term-Minimal Slices; full rules in the supplement (Term-Minimal Slice Calculus).
 module Slicing.Synthesis.FixedAssmsCalc where
 
 ⊔-inlₛ : ∀ {τ₁ τ₂ : Typ} → (c : τ₁ ~ τ₂) → ⌊ τ₁ ⌋ → ⌊ τ₁ ⊔ τ₂ ⌋
@@ -67,7 +68,7 @@ data _◂_⤳_⇑_⊣_ {n : ℕ} {Γ : Assms} : ∀ {e : Exp} {τ : Typ}
              → D₁ ◂ (unmatch⇒ m ⊥ₛ υ) ⤳ σ-fn ⇑ ψ₁ ⊣ γ₁
              → (⇑∘ D₁ m D₂) ◂ υ ⤳ ∘ₛ σ-fn ⊥ₛ ⇑ cod⇒ₛ ψ₁ m ⊣ γ₁
 
-  -- §7.5.3 Type Application: matches the type function's type against υ to
+  -- Dissertation §8.5.3, POPL §8.3.4 Type Application: matches the type function's type against υ to
   -- collect α-constraints (their join is the sliced type argument `tyarg υ`)
   -- and a matched query `match-α υ` keeping α at α-positions.  The recursive
   -- premise slices the type function under the matched query, wrapped under
@@ -356,7 +357,7 @@ extract' (min∘ {τ = τ} {τ₂ = τ₂} {D₁ = D₁} {m = m} {υ = υ} υ≢
       with ih (↑ p₁ ⇑ ↑ τ₃⊑τ ∈ d₁' ⊒ unmatch⇒-mono-cod m υ υ≢□ τ₃⊑τ m' v') e₁⊑
     ... | ≡refl = ≡refl
 
--- e ⟨σ⟩ : υ - §7.5.3 type application, factored through match-tyapp.
+-- e ⟨σ⟩ : υ - Dissertation §8.5.3, POPL §8.3.4 type application, factored through match-tyapp.
 extract' (min<> {τ = τ} {τ' = τ'} {σ = σ} {D = D} {m = m} {wf = wf} {υ = υ} υ≢□ sub)
   with extract' sub
 ... | ((σ-e ⇑ ψ-body ∈ d ⊒ v) , ih-min) , ≡refl , ≡refl
@@ -754,7 +755,7 @@ extract-ctx (min∘ {τ = τ} {m = m} {υ = υ} υ≢□ sub)
   rewrite ≡sym (unmatch⇒-≡-snd {τ} m ⊥ₛ υ m')
   = cod⇒ₛ ψ' m , ⇑∘ d' (match⇒ₛ ψ' m) (⇓Sub ⇑□ ~?₁) , v''
 
--- e ⟨σ⟩ : υ - §7.5.3 type application, substituting tyarg into body
+-- e ⟨σ⟩ : υ - Dissertation §8.5.3, POPL §8.3.4 type application, substituting tyarg into body
 extract-ctx (min<> {τ = τ} {τ' = τ'} {σ = σ} {m = m} {wf = wf} {υ = υ} υ≢□ sub)
   with extract-ctx sub
 ... | ψ' , d' , v'

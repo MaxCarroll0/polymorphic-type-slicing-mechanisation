@@ -2,6 +2,7 @@
 -- ⌊ τ ⌋ is finite, so both strict orders are well-founded.
 -- Dissertation: §4.2 Lattice Properties (Theorem 4.5 thm:slice-finite,
 -- Proposition 4.8 prop:slice-wf-up).
+-- POPL: §3.2 Lattice Properties (Theorem 3.3, finiteness of slice lattices).
 module Core.Typ.WellFounded where
 
 open import Induction.WellFounded using (WellFounded; Acc; acc)

@@ -14,6 +14,7 @@ open import Core.Assms.Precision
 
 -- Bi-Heyting lattice structure on the slice lattice of typing assumptions (per-position).
 -- Dissertation: §4.2 Lattice Properties (Theorem 4.6 thm:slice-lattices, assms instance).
+-- POPL: §3.2 Lattice Properties (Theorem 3.4, assumptions instance).
 module Core.Assms.Lattice where
 
 -- Pointwise meet and join

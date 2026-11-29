@@ -10,6 +10,7 @@ open import Core.Typ.Properties using (sub-⊑; ⊔t-zeroᵣ; ⊔-∀-⊑)
 
 -- Decomposition of a type-application query through ∀-substitution.
 -- Dissertation: §8.5.3 Type Application (algorithms.tex, sec:term-min-tapp).
+-- POPL: §8.3.4 Type Application.
 module Slicing.MinSub where
 
 private

@@ -2,6 +2,7 @@
 -- monotonicity of join/match decompositions, substitution and shifting compatibility, and
 -- well-formedness preservation.
 -- Dissertation: supports §4.1 Syntax & Relations and §4.2 Lattice Properties.
+-- POPL: supports §3.1 Syntax & Relations and §3.2 Lattice Properties.
 module Core.Typ.Properties where
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; cong₂; cong; sym; trans)

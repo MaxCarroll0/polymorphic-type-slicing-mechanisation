@@ -2,6 +2,7 @@
 -- type slices, with monotonicity and precision-inversion lemmas for the unmatch helpers.
 -- Dissertation: supports §4.1 Syntax & Relations, §4.2 Lattice Properties, and §8.5 Calculating
 -- Term-Minimal Slices (the unmatch / match-α operations).
+-- POPL: supports §3.1 Syntax & Relations, §3.2 Lattice Properties, and §8.3 Calculating Term-Minimal Slices (the unmatch / match-α operations).
 module Core.Typ.Lift where
 
 open import Data.Nat using (ℕ; zero; suc) renaming (_≟_ to _≟ℕ_)
@@ -143,7 +144,7 @@ snd+ₛ-⊔ (□ isSlice ⊑□) _ _ = ⊑□
 snd+ₛ-⊔ ((_ + _) isSlice ⊑+ _ _) (⊑+ {τ₁' = a'} {τ₂' = b'} _ q) eq
   rewrite ⊔t-zeroᵣ {a'} | ⊔t-zeroᵣ {b'} with refl ← eq = q
 
--- §7.5.3 matched query (υ̂); generalised over substitution depth k so it recurses under ∀.
+-- Dissertation §8.5.3, POPL §8.3.4 matched query (υ̂); generalised over substitution depth k so it recurses under ∀.
 match-α-aux : ∀ (k : ℕ) {σ : Typ} (τ' : Typ) → ⌊ [ k ↦ σ ] τ' ⌋ → ⌊ τ' ⌋
 match-α-aux k *         s = s
 match-α-aux k □         s = s
@@ -1081,7 +1082,7 @@ unmatch⇒-cov-dom □ refl υ₁ υ₂ _ _
 ... | ⊑□ | ⊑□ = ⊑□
 
 -- unmatch⋆-min analysis kit: split, covering, projection, least, and
--- □-collapse lemmas for the -min unmatch variants (Dissertation §8.6).
+-- □-collapse lemmas for the -min unmatch variants (Dissertation §8.6; POPL §8.5).
 
 private
   ⊑□-inv : ∀ {x : Typ} → x ⊑t □ → x ≡ □
@@ -1349,7 +1350,7 @@ unmatch+-min-least (τa + τb) {τ' = τ'} refl υ₁ υ₂ p' m' q₁ q₂
       ⊑+ (subst (υ₁ .↓ ⊑t_) (⊔t-zeroᵣ {c}) r₁) (subst (υ₂ .↓ ⊑t_) (⊔t-zeroᵣ {d}) r₂)
 
 -- An annotation-joined arrow equation determines a □-joined one with the
--- same codomain (aλ: outer-type slicing, §8.6).
+-- same codomain (aλ: outer-type slicing, Dissertation §8.6; POPL §8.5).
 ann-⇒-plain : ∀ {τ τ_h τ_a τ₂} → τ ⊔ τ_h ⇒ □ ≡ τ_a ⇒ τ₂ → ∃[ τd ] (τ ⊔ □ ⇒ □ ≡ τd ⇒ τ₂)
 ann-⇒-plain {□} refl = _ , refl
 ann-⇒-plain {τl ⇒ τr} refl = _ , refl

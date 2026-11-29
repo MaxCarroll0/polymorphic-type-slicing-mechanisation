@@ -1,6 +1,7 @@
 -- Marked expression contexts: an MExp with exactly one hole, used by the marking-side
 -- classification judgement in Semantics.Marking.CtxMarking.
 -- Dissertation: §6.3 Marking (parallel to Core.Ctx for unmarked expressions).
+-- POPL: §7.2 Marked Context Typing.
 module Core.MCtx where
 
 open import Data.Nat using (ℕ)

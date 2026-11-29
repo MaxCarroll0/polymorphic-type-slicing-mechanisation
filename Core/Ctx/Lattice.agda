@@ -1,5 +1,6 @@
 -- Bi-Heyting lattice structure on the slice lattice of one-hole contexts.
 -- Dissertation: §4.2 Lattice Properties (Theorem 4.6 thm:slice-lattices, ctx instance).
+-- POPL: §5.1 Context Syntax and Slice Lattice (Theorem 3.4, context instance).
 module Core.Ctx.Lattice where
 
 open import Data.Product using (_,_; proj₁; proj₂)

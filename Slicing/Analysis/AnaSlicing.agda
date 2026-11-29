@@ -31,7 +31,9 @@ open import Slicing.Analysis.AnaSliceCalc
 
 -- Soundness and minimality of the analysis slice calculi: bounded upward
 -- lifts (lift-syn, lift-pos), extraction to AnaSlice / AnaPosSlice, and
--- minimality of extraction.  Dissertation §8.6.
+-- minimality of extraction.
+-- Dissertation: §8.6.
+-- POPL: §8.5 Calculating Analysis Slices.
 module Slicing.Analysis.AnaSlicing where
 
 private

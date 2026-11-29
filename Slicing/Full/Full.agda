@@ -9,7 +9,7 @@ open import Slicing.Analysis.Analysis using
   (AnaSlice; AnaPosSlice; MinAnaSlice; MinAnaPosSlice;
    ⊤-ana; reindex-ana; minExistsAna)
 
--- Full type slices (POPL, Definition 7.1).  Unlike a focused synthesis
+-- Full type slices (POPL: Definition 9.1, §9).  Unlike a focused synthesis
 -- slice, a full slice also explains how the assumptions used at the focus
 -- are supplied by the surrounding context and its external assumptions.
 module Slicing.Full.Full where
