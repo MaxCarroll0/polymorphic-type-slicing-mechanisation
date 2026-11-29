@@ -482,6 +482,7 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
 -- SOUNDNESS: classification + focus marking → marking of the plug
 -- =================================================================
 
+-- POPL: supplement, Theorem 4.2 (Marked Plug Composition – Soundness).
 mutual
   mplug-compose-syn : ∀ {n Γ n' Γ' C Č e ě τ m}
     → n , Γ ⊢ C ↬ Č at synPos τ ▷ n' , Γ' [ m ]
@@ -571,6 +572,7 @@ MPlugResult n Γ C e ě p =
 -- constructor of C, the marking judgment's top constructor is
 -- structurally constrained (by mark-wf-syn / mark-wf-ana inversion),
 -- so we pattern-match on the marking judgment and recurse.
+-- POPL: supplement, Theorem 4.1 (Marked Plug Decomposition – Totality).
 mutual
   mplug-decompose-syn : ∀ {n Γ e ě τ} (C : Ctx)
     → n , Γ ⊢ plug C e ↬ ě ⇑ τ
