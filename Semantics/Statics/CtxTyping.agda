@@ -7,7 +7,7 @@ open import Semantics.Statics.Typing
 
 -- Context classification Γ₀ ⊢ C at p ▷ Γ [ mode ] and the plug-decomposition / plug-composition
 -- theorems that connect classified contexts to expression typing.
--- POPL: §5.2 The Context Typing Judgement; full rules in the supplement (Full Typing Rules).
+-- POPL: §5.2 The Context Typing Judgement; full rules in the supplement (Context Typing: Full Rule Set).
 module Semantics.Statics.CtxTyping where
 
 -- The mode a context expects its focus to be in, carrying the focus type
