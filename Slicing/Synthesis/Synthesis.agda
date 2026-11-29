@@ -17,8 +17,9 @@ open import Core.Typ.Properties using (⊔t-zeroₗ; ⊔t-zeroᵣ; ⊔-×-⊑; �
 open import Data.Empty using (⊥-elim)
 open import Semantics.Statics
 open import Semantics.Graduality using (static-gradual-syn; syn-precision; static-gradual-ana; syn-unicity)
--- SynSlice record (Definition 5.1), exact and minimal slices, join closure (Theorem 5.14),
--- existence of minimal slices (Theorem 5.6), and monotonicity (Theorem 5.8).
+-- SynSlice record, exact and minimal slices, join closure,
+-- existence of minimal slices, and monotonicity.
+-- POPL: §4 Synthesis Slices (Definitions 4.1, 4.3, 4.4).
 module Slicing.Synthesis.Synthesis where
 
 instance
@@ -110,7 +111,7 @@ _↓s = proj₁
 minimality : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ} → ((s , _) : MinSynSlice D ◂ υ) → IsMinimal s
 minimality = proj₂
 
--- Theorem 1: By using graduality we can construct a joined derivation
+-- Step 1: By using graduality we can construct a joined derivation
 --            This join must synthesise a more or equally specific type
 --            Hence, it is a valid SynSlice
 
@@ -130,6 +131,7 @@ syn-precision-prog -- (simple helpers)
 syn-precision-prog D ρₛ
   = syn-precision ((fstₛ ρₛ) .proof) ((sndₛ ρₛ) .proof) D
 
+-- POPL: Theorem 4.7 (Join Closure of Synthesis Slices), §4.6.
 infixl 6 _⊔syn_
 _⊔syn_ : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ₁ υ₂}
          → SynSlice D ◂ υ₁ → SynSlice D ◂ υ₂ → SynSlice D ◂ υ₁ ⊔ₛ υ₂
@@ -152,7 +154,7 @@ _⊔syn_ {τ = τ} {D = D} {υ₁} {υ₂}
 
 -- TODO: lift to lattice
 
--- Theorem 2: when joined minimal syn slices synthesise a strictly MORE precise, the result is minimal bounded by the joined query υ₁ ⊔ υ₂
+-- Step 2: when joined minimal syn slices synthesise a strictly MORE precise, the result is minimal bounded by the joined query υ₁ ⊔ υ₂
 -- type than the join (υ ≉ υ₁ ⊔ υ₂), any strict sub-slice of the join synthesises
 -- a strictly LESS precise type than the join.
 -- Proof by induction on D, pattern matching on s₁.valid and s₂.valid.
@@ -165,8 +167,8 @@ _⊔syn_ {τ = τ} {D = D} {υ₁} {υ₂}
 --      → IsMinimal (s₁ ⊔syn s₂)
 
 
--- Theorem 3: minimal syn slices of the same type join to the same type.
--- If u' ⊑ u ⊔ u = u then by Theorem 1, u' = u
+-- Step 3: minimal syn slices of the same type join to the same type.
+-- If u' ⊑ u ⊔ u = u then by Step 1, u' = u
 -- Otherwie υ' ⊐ υ ⊔ₛ υ = u is impossible:
 --   Split on s₁ = s₁ ⊔ s₂.
 --     If   s₁ = s₁ ⊔ s₂, then s₁ synthesises u by unicity (contradiction, u' ⊐ u)
@@ -224,6 +226,7 @@ postulate
            → (s : SynSlice D ◂ υ)
            → IsMinimal s ⊎ (Σ[ s' ∈ SynSlice D ◂ υ ] s' ⊏ˢ s)
 
+-- POPL: Theorem 4.5 (Existence of minimal slices), §4.3.
 -- Every SynSlice has a minimal SynSlice below it. By well-founded recursion on strict precision.
 minExists : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ : ⌊ τ ⌋}
             (s : SynSlice D ◂ υ)
@@ -239,6 +242,7 @@ minExists {D = D} {υ = υ} s = go s (⊏-wf-syn s)
     let ((m , min-m) , m⊑s') = go s' (rs s'⊏s)
     in (m , min-m) , ⊑.trans {A = Assms ∧ Exp} m⊑s' (proj₁ s'⊏s)
 
+-- POPL: Theorem 4.6 (Monotonicity of minimal slices), §4.4.
 -- Monotonicity: more precise type slice → more precise minimal slice
 mono : ∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ₁ υ₂ : ⌊ τ ⌋}
        → υ₁ ⊑ₛ υ₂

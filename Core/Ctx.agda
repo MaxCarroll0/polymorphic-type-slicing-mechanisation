@@ -1,3 +1,4 @@
+-- POPL: §5.1 Context Syntax and Slice Lattice.
 module Core.Ctx where
 
 open import Core.Ctx.Base public hiding (_kind?_; diag; shallow-disequality)

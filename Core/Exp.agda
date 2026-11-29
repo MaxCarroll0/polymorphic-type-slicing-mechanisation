@@ -1,3 +1,4 @@
+-- POPL: §3.1 Syntax & Relations, §3.2 Lattice Properties.
 module Core.Exp where
 
 open import Core.Exp.Base public hiding (_kind?_; diag; shallow-disequality)

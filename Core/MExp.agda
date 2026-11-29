@@ -1,4 +1,5 @@
 -- Syntax of marked expressions MExp: unmarked terms plus annotation marks such as ⦅≁_⦆, ⦅▸⇒⦆, ⦅~⇒⦆, etc.
+-- POPL: §7 Error Marking & Type Error Debugging.
 module Core.MExp where
 
 open import Data.Nat using (ℕ)

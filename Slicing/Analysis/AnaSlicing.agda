@@ -32,7 +32,8 @@ open import Slicing.Analysis.Analysis
 open import Slicing.Analysis.AnaSliceCalc
 -- Soundness and totality of the analysis slice calculi: bounded upward
 -- lifts (lift-syn, lift-pos), extraction to AnaSlice / AnaPosSlice, and a
--- derivation for every classification and query.  Dissertation §8.6.
+-- derivation for every classification and query.
+-- POPL: §8.5 Calculating Analysis Slices.
 module Slicing.Analysis.AnaSlicing where
 
 private

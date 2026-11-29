@@ -1,4 +1,5 @@
 -- Decidable propositional equality of one-hole contexts.
+-- POPL: supports §5.1 Context Syntax and Slice Lattice.
 module Core.Ctx.Equality where
 
 open import Data.Product using (_,_; uncurry)

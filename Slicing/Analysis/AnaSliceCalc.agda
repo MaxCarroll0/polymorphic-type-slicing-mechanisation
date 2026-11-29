@@ -12,7 +12,7 @@ open import Slicing.Synthesis.FixedAssmsSynthesis using (MinJointFixedAssmsSynSl
 -- slice κ, using assumption entries γ.  The anaPos form additionally gives
 -- υ_outer, the least analysis type the outer context must impose on the
 -- sliced focus expression (jointly minimised with κ and γ).
--- Dissertation §8.6; POPL §Calculating Analysis Slices.
+-- POPL: §8.5 Calculating Analysis Slices.
 -- Soundness is proved in AnaSlicing; minimality not yet proven.
 module Slicing.Analysis.AnaSliceCalc where
 

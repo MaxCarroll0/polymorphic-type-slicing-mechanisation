@@ -13,7 +13,7 @@ open import Slicing.Synthesis.Synthesis using
    _↓γₛ; _↓σₛ; _↓σ⊑; _↓ϕₛ; _↓ϕ⊑)
 
 -- Term-minimal slices: the SynSlice specialisation that holds the assumption context fixed.
--- Definitions 8.1, 8.2. Theorem 8.4 (existence)
+-- POPL: §8.2 Term-Minimal Slices (Definitions 8.1, 8.2).
 module Slicing.Synthesis.FixedAssmsSynthesis where
 
 -- Fixed-context synthesis slice: full context, minimal expression

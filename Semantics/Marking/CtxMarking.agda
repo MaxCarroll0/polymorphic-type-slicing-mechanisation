@@ -1,4 +1,5 @@
 -- Marking-side context classification, decomposition and composition.
+-- POPL: §7.2 Marked Context Typing.
 module Semantics.Marking.CtxMarking where
 
 open import Data.Nat hiding (_+_; _⊔_)

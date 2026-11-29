@@ -12,7 +12,7 @@ open import Semantics.Marking.Erasure
 open import Semantics.Marking.Metatheory
 open import Semantics.Marking.CtxMarking
 
--- Dissertation: Theorem S4.3 supp:thm:mctx-total (Totality of Marking for Contexts), §S4.
+-- POPL: supplement, Theorem 4.3 (Totality of Marking for Contexts).
 mctx-total-syn : ∀ {n} (Γ : Assms) (C : Ctx) → n ⊢wf-ann plug C □ →
                  ∃[ Č ] ∃[ τ ] ∃[ n' ] ∃[ Γ' ] ∃[ m ]
                    n , Γ ⊢ C ↬ Č at synPos τ ▷ n' , Γ' [ m ]
@@ -31,7 +31,7 @@ mctx-total-ana Γ C τ wfa
     with mplug-decompose-ana C d
 ...    | _ , Č , n' , Γ' , m , cls , _ , _ = Č , n' , Γ' , m , cls
 
--- Dissertation: Theorem S4.4 supp:thm:mctx-erase (Erasure of Marking for Contexts), §S4.
+-- POPL: supplement, Theorem 4.4 (Erasure of Marking for Contexts).
 mctx-erase : ∀ {n Γ C Č p n' Γ' m} →
              n , Γ ⊢ C ↬ Č at p ▷ n' , Γ' [ m ] → eraseCtx Č ≡ C
 mctx-erase ms○ = refl

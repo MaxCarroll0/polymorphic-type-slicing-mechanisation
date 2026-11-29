@@ -1,5 +1,6 @@
--- Metatheory of error marking: totality of marking (Theorem 7.1 thm:mark-total) and erasure
--- preservation (Theorem 7.2 thm:mark-erase).
+-- Metatheory of error marking: totality of marking and erasure
+-- preservation.
+-- POPL: §7.1 Error Marking.
 module Semantics.Marking.Metatheory where
 
 open import Data.Nat hiding (_+_; _⊔_)
@@ -18,6 +19,7 @@ open import Semantics.Statics.Typing
 open import Semantics.Marking.Judgment
 open import Semantics.Marking.Erasure
 
+-- POPL: Theorem 7.2 (Erasure of Marking), §7.1.
 -- Well-formedness: erasure recovers original expression
 mutual
   mark-wf-syn : ∀ {n Γ e ě τ} →
@@ -136,6 +138,7 @@ private
   ¬match₅ : ∀ {ρ : Typ} → ¬ (∃[ τ' ] ρ ≡ ∀· τ') → ∀ {τ'} → ρ ≢ ∀· τ'
   ¬match₅ ¬m eq = ¬m (_ , eq)
 
+-- POPL: Theorem 7.1 (Totality of Marking), §7.1.
 -- Totality: every well-annotated expression can be marked
 -- As long as the annotations are well-scoped. TODO: add marks for type scoping issues
 mutual

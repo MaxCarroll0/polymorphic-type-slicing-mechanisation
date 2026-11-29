@@ -1,4 +1,5 @@
 -- Decidable propositional equality of types.
+-- POPL: supports §3.1 Syntax & Relations.
 module Core.Typ.Equality where
 
 open import Data.Nat using (ℕ) renaming (_≟_ to _≟ℕ_)

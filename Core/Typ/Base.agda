@@ -1,4 +1,5 @@
 -- Type syntax: Typ inductive datatype with □, *, sums, products, arrows, ∀ and type variables.
+-- POPL: §3.1 Syntax & Relations.
 module Core.Typ.Base where
 
 open import Data.Nat using (ℕ; _≟_; suc)

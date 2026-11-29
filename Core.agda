@@ -1,3 +1,4 @@
+-- POPL: §3 The Core Calculus.
 module Core where
 
   open import Core.Instances public

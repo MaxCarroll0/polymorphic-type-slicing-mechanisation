@@ -1,4 +1,5 @@
 -- Error-marking judgment Γ ⊢ e ↬ ě ⇑/⇓ τ that maps unmarked expressions to marked ones.
+-- POPL: §7.1 Error Marking.
 module Semantics.Marking.Judgment where
 
 open import Data.Nat hiding (_+_; _⊔_)

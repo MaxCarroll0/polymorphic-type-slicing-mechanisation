@@ -1,4 +1,5 @@
 -- Term-slice precision e ⊑ e' on expressions and its decidability.
+-- POPL: §3.1.2 Precision.
 module Core.Exp.Precision where
 
 open import Data.Nat using (ℕ) renaming (_≟_ to _≟ℕ_)

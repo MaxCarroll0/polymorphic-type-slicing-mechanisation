@@ -1,3 +1,4 @@
+-- POPL: §3.1 Syntax & Relations, §3.2 Lattice Properties.
 module Core.Assms where
 
 open import Core.Assms.Base public

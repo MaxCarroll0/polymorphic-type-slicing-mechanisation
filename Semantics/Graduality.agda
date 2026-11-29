@@ -1,5 +1,6 @@
 -- Static gradual guarantee for the core calculus (synthesis, analysis, and the context-classified
--- variants), plus synthesis unicity (Theorem 4.17) and precision (Corollary 4.18).
+-- variants), plus synthesis unicity and precision.
+-- POPL: §2.2 The Downwards Static Gradual Guarantee, §3.3 Typing Rules.
 module Semantics.Graduality where
 
 open import Data.Nat hiding (_+_; _⊔_)
@@ -21,7 +22,7 @@ data mode-⊑ : CtxMode → CtxMode → Set where
 
 
 -- Static gradual guarantee
--- The companion analysis case (static-gradual-ana below) is Theorem 4.14 thm:graduality-ana.
+-- POPL: Theorem 3.5 (synthesis and analysis), §3.3; Definition 2.1.
 mutual
   static-gradual-syn : ∀ {n Γ₁ Γ₂ e₁ e₂ τ₂} →
     Γ₁ ⊑ Γ₂ → e₁ ⊑ e₂ →
@@ -395,6 +396,7 @@ mutual
   ... | _ , _ , _ , Γ_f⊑ , m⊑ , inner-cls
       = _ , _ , _ , Γ_f⊑ , m⊑ , adef₂ D_₁ inner-cls
 
+-- POPL: not stated in the paper.
 -- Synthesis unicity: synthesis types are unique
 syn-unicity : ∀ {n Γ e τ₁ τ₂} → n , Γ ⊢ e ⇑ τ₁ → n , Γ ⊢ e ⇑ τ₂ → τ₁ ≡ τ₂
 syn-unicity ⇑* ⇑* = refl
@@ -471,6 +473,7 @@ syn-cls-unicity (sdef₁ cls₁ d₁) (sdef₁ cls₂ d₂)
 syn-cls-unicity (sdef₂ d₁ cls₁) (sdef₂ d₂ cls₂)
   rewrite syn-unicity d₁ d₂ | syn-cls-unicity cls₁ cls₂ = refl
 
+-- POPL: not stated in the paper.
 -- Hence, if less precise exp synthesises, its type is less precise
 syn-precision : ∀ {n Γ₁ Γ₂ e₁ e₂ τ₁ τ₂}
                 →  Γ₁ ⊑ Γ₂ → e₁ ⊑ e₂

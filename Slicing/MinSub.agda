@@ -9,6 +9,7 @@ open import Core.Typ.Equality using (typ-decEq)
 open import Core.Typ.Properties using (sub-⊑; ⊔t-zeroᵣ; ⊔-∀-⊑)
 
 -- Decomposition of a type-application query through ∀-substitution.
+-- POPL: §8.3.4 Type Application.
 module Slicing.MinSub where
 
 private

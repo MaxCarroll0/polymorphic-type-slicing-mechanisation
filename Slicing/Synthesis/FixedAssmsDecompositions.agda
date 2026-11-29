@@ -13,6 +13,7 @@ open import Slicing.Synthesis.FixedAssmsSynthesis
 -- Decomposition lemmas for minimal term-minimal (fixed-assumption) synthesis slices, the
 -- analogues of Slicing.Synthesis.Decompositions over the case-free fragment sliced by
 -- Slicing.Synthesis.FixedAssmsSlicing.
+-- POPL: §4.5 Decompositions, §8.2 Term-Minimal Slices, §8.3 Calculating Term-Minimal Slices.
 module Slicing.Synthesis.FixedAssmsDecompositions where
 
 open ⊑ {A = Typ} using () renaming (refl to ⊑t-refl; trans to ⊑t-trans)

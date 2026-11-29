@@ -12,11 +12,12 @@ open import Semantics.Graduality using (static-gradual-syn; syn-precision; stati
 open import Slicing.Synthesis.Synthesis
 
 -- Decomposition lemmas for minimal synthesis slices at each elimination form, plus the
--- minimality-preserving cases for products (Theorem 5.9) and bindings (Theorem 5.11).
+-- minimality-preserving cases for products and bindings.
 -- Suitable restrictions of these decompositions would underpin a completeness proof for any
 -- compositional description of minimal synthesis slices - in particular the inductive calculi
 -- in Slicing.Synthesis.FixedAssmsCalc and the bounded sketch in Slicing.Synthesis.SynSliceCalc -
 -- modulo trivial adjustments for the bound/context discipline each calculus enforces.
+-- POPL: §4.5 Decompositions.
 module Slicing.Synthesis.Decompositions where
 
 open ⊑ {A = Typ} using () renaming (refl to ⊑t-refl; trans to ⊑t-trans)
@@ -66,6 +67,7 @@ _&syn_ {D₁ = D₁} {D₂ = D₂}
   where γₛ⊔ = fstₛ ρₛ₁ ⊔ₛ fstₛ ρₛ₂
 ... | _ | _ = refl
 
+-- POPL: Theorem 4.6.1 (Product Decomposition), §4.5.1.
 -- Minimal product slices decompose into minimal component slices.
 min-prod-decomposability
   : ∀ {n Γ e₁ e₂ τ₁ τ₂}
@@ -410,6 +412,7 @@ defsyn {D₁ = D₁} {D₂ = D₂}
                        ⊑e-refl d₂' d₂)
   where γₛ⊔ = fstₛ ρₛ₁ ⊔ₛ (γ₂ isSlice γ₂⊑Γ)
 
+-- POPL: Theorem 4.6.2 (Binding Decomposition), §4.5.2.
 -- Again requires the body's used assumptions to not exceed those provided by the binding
 min-def-decomposability
   : ∀ {n Γ e' e τ' τ}

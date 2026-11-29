@@ -15,7 +15,8 @@ open import Slicing.Synthesis.Synthesis using (SynSlice_◂_; MinSynSlice_◂_; 
 -- total on `Sliceable` expressions (those the fixedassms calculus covers:
 -- no case) and returns a calculus derivation.  The exported
 -- `min-slice` decides `sliceable?` and yields a MinSynSlice via `soundness`,
--- falling back to `minExists` otherwise.  Dissertation: §8.5-8.6.
+-- falling back to `minExists` otherwise.
+-- POPL: §8.3 Calculating Term-Minimal Slices.
 module Slicing.Synthesis.FixedAssmsSlicing where
 
 ↓□→⊥ₛ : ∀ {τ : Typ} (υ : ⌊ τ ⌋) → υ .↓ ≡ □ → υ ≡ ⊥ₛ {a = τ}

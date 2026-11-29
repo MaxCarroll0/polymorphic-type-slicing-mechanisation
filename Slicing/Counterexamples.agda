@@ -18,8 +18,10 @@ open import Slicing.Synthesis.Decompositions
 open import Slicing.Synthesis.FixedAssmsSynthesis as Fix
 
 -- Counterexamples to candidate properties of synthesis and term-minimal slicing.
+-- POPL: §4.1, §4.4, §4.5.1, §8.2, §8.3.3.
 module Slicing.Counterexamples where
 
+-- POPL: not stated in the paper.
 -- ⊔syn does not preserve exactness - ⇑□ allows arbitrary γ, so joining pollutes the assumptions.
 ¬⊔syn-closed
   : ¬ (∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ}
@@ -62,7 +64,7 @@ module ⊔-closure-counterexample where
   in ⊔-closed-counterexample ⋢
 
 
--- even under minimality), §5.6.
+-- POPL: not stated in the paper.
 ¬⊔syn-preserves-join
   : ¬ (∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} {υ₁ υ₂}
         ((s₁ , _) : ExactSynSlice D ◂ υ₁) ((s₂ , _) : ExactSynSlice D ◂ υ₂)
@@ -121,7 +123,7 @@ module ⊔-syn-preserves-join-counterexample where
       ϕ⊔⊑υ⊔ = f s₁e s₂e min₁ min₂
   in ⊑ₛ.⊐⇒⋢ {x = ϕ⊔} {υ⊔} ⊔-syn-preserves-join-counterexample ϕ⊔⊑υ⊔
 
--- Paper: Counterexample 4.2 lem:exact-not-exist (Non-existence of all exact synthesis slices).
+-- POPL: Counterexample 4.2 (Non-Existence of all Exact Synthesis Slices), §4.1.
 ¬exact-exists
   : ¬ (∀ {n Γ e τ} {D : n , Γ ⊢ e ⇑ τ} (υ : ⌊ τ ⌋) → ExactSynSlice D ◂ υ)
 
@@ -160,7 +162,7 @@ module ¬exact-exists-counterexample where
   let open ¬exact-exists-counterexample
   in no-exact (f υ)
 
--- Counterexample 3: ψ of MinFixedAssmsSynSlice has no global minimum.
+-- ψ of MinFixedAssmsSynSlice has no global minimum.
 -- Case branches using different variables produce incomparable ψ values.
 --
 -- Γ = ((* ⇒ □) ⇒ *) , ((□ ⇒ *) ⇒ *) ⊢ case □ of 1 · 2 ⇒ (* ⇒ *) ⇒ *
@@ -254,8 +256,8 @@ module global-min-ψ-counterexample where
         | ⊑case ⊑□ ⊑Var ⊑Var with s .Fix.syn | s⊑ψ₂
     ...   | ⇑case ⇑□ _ (⇑Var refl) (⇑Var refl) _ | ⊑⇒ (⊑⇒ () _) _
 
--- necessarily minimal), §5.5.
--- Counterexample 4: Naive product of minimal sub-slices (via &syn) is NOT
+-- POPL: §4.5.1 (paired minimal slices need not be minimal).
+-- Naive product of minimal sub-slices (via &syn) is NOT
 -- always minimal. Naive join of contexts over-approximates when
 -- sub-slices use overlapping variables with incompatible precision.
 -- However, the converse does hold (Decompositions.min-prod-decomposability)
@@ -326,6 +328,7 @@ module &syn-minimality-counterexample where
         min⊔ = f (m₁ , min₁) (m₂ , min₂)
 ...  | ()
 
+-- POPL: Counterexample 8.3 (Minimal ⇏ Term-Minimal), §8.2.
 -- Consequence: min syn slices purely slicing the expression
 -- followed by slicing the context will not be complete
 ¬min-syn-is-min-fixedassms
@@ -356,8 +359,8 @@ module min-syn-not-fixedassms-counterexample where
         open &syn-minimality-counterexample
 ...  | ⊑case _ _ ()
 
--- Term-Minimal Slices), §8.6.
--- Counterexample 6: MinFixedAssmsSynSlice is NOT upward-closed in the query.
+-- POPL: not stated in the paper (cf. upward non-monotonicity of minimal slices, §4.4).
+-- MinFixedAssmsSynSlice is NOT upward-closed in the query.
 -- Increasing the query can switch which branch matters, giving incomparable slices.
 --
 -- x : * × * ⊢ case □ of 1 · (* & □) ⇒ * × *
@@ -447,6 +450,7 @@ module upward-closure-counterexample where
   in case s'⊑s of λ where
     (⊑case _ _ ())
 
+-- POPL: §8.3.3 Binding Constructs.
 -- The body of a minimal term-minimal λ: slice need not be a minimal term-minimal
 -- slice of the body derivation at its *original* context: the parent slices the
 -- annotation, and the body is minimal only relative to that sliced binder type.
@@ -520,6 +524,7 @@ module λ:-full-ctx-counterexample where
   where open λ:-full-ctx-counterexample
 ...  | ()
 
+-- POPL: §8.3.3 Binding Constructs, the γ output of the term-minimal calculus.
 -- Conversely, a minimal term-minimal body does not compose: the binder type must
 -- itself be minimal for that body, which is what the calculus reads off γ.
 ¬λ:-composes-from-min-body
