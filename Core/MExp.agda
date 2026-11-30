@@ -34,6 +34,7 @@ data MExp : Set where
   _⦅~⇒⦆ : MExp → MExp       -- Lambda against non-arrow
   _⦅~+⦆ : MExp → MExp       -- Injection against non-sum
   _⦅~×⦆ : MExp → MExp       -- Pair against non-product
+  ⦅case_of_·_≁_,_⦆ : MExp → MExp → MExp → Typ → Typ → MExp -- Inconsistent branches
 
 infixr 5  λ:_⇒_
 infixr 5  λ⇒_

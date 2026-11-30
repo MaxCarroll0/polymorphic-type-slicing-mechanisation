@@ -111,11 +111,10 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
   --     enclosing operation imposed this τ-shape (e.g. an annotation, a
   --     def-body type, etc.).
   -- ============================================================
-  -- Note: mirrors mark⇓λ⇑ — body at Γ (no binder), since matching failed
-  -- and there's no domain type to bind.
+  -- Note: mirrors mark⇓λ⇑: the body binds a variable of unknown type □.
   maλ⇒⇑    : ∀ {n Γ n' Γ' C Č τ m}
              → (∀ {τ₁ τ₂} → τ ⊔ □ ⇒ □ ≢ τ₁ ⇒ τ₂)
-             → n , Γ ⊢ C ↬ Č at anaPos □ ▷ n' , Γ' [ m ]                                                 →
+             → n , (□ ∷ Γ) ⊢ C ↬ Č at anaPos □ ▷ n' , Γ' [ m ]                                                 →
              n , Γ ⊢ λ⇒ C ↬ (λ⇒ Č) ⦅~⇒⦆ at anaPos τ ▷ n' , Γ' [ m ]
 
   -- ============================================================
@@ -128,9 +127,9 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
   --     context can show what consumer expected a synthesis type and could
   --     suggest where the user might add a type annotation.
   -- ============================================================
-  -- Note: mirrors mark⇑λ⇒ — body at Γ (no binder).
+  -- Note: mirrors mark⇑λ⇒: the body binds a variable of unknown type □.
   msλ⇒⇑    : ∀ {n Γ n' Γ' C Č m}
-             → n , Γ ⊢ C ↬ Č at anaPos □ ▷ n' , Γ' [ m ]                                                 →
+             → n , (□ ∷ Γ) ⊢ C ↬ Č at anaPos □ ▷ n' , Γ' [ m ]                                                 →
              n , Γ ⊢ λ⇒ C ↬ (λ⇒ Č) ⦅~⇒⦆ at synPos □ ▷ n' , Γ' [ m ]
 
   -- ============================================================
@@ -268,8 +267,8 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
   mscase₀⇑ : ∀ {n Γ n' Γ' C Č e₁ ě₁ e₂ ě₂ τ₀ τ₁' τ₂' m}
              → n , Γ ⊢ C ↬ Č at synPos τ₀ ▷ n' , Γ' [ m ]
              → (∀ {τ₁ τ₂} → τ₀ ⊔ □ + □ ≢ τ₁ + τ₂)
-             → n , Γ ⊢ e₁ ↬ ě₁ ⇑ τ₁'
-             → n , Γ ⊢ e₂ ↬ ě₂ ⇑ τ₂'                                                                       →
+             → n , (□ ∷ Γ) ⊢ e₁ ↬ ě₁ ⇑ τ₁'
+             → n , (□ ∷ Γ) ⊢ e₂ ↬ ě₂ ⇑ τ₂'                                                                       →
              n , Γ ⊢ case₀ C of e₁ · e₂ ↬ case₀ (Č ⦅▸+⦆) of ě₁ · ě₂ at synPos □ ▷ n' , Γ' [ m ]
 
   mscase₀≁ : ∀ {n Γ n' Γ' C Č e₁ ě₁ e₂ ě₂ τ₀ τ₁ τ₂ τ₁' τ₂' m}
@@ -278,7 +277,7 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
              → n , (τ₁ ∷ Γ) ⊢ e₁ ↬ ě₁ ⇑ τ₁'
              → n , (τ₂ ∷ Γ) ⊢ e₂ ↬ ě₂ ⇑ τ₂'
              → ¬ (τ₁' ~ τ₂')                                                                                →
-             n , Γ ⊢ case₀ C of e₁ · e₂ ↬ case₀ Č of ě₁ · ě₂ at synPos □ ▷ n' , Γ' [ m ]
+             n , Γ ⊢ case₀ C of e₁ · e₂ ↬ ⦅case₀ Č of ě₁ · ě₂ ≁ τ₁' , τ₂' ⦆ at synPos □ ▷ n' , Γ' [ m ]
 
   mscase₁  : ∀ {n Γ n' Γ' e ě C Č e' ě' τ τ₁ τ₂ τ₁' τ₂' m}
              → n , Γ ⊢ e ↬ ě ⇑ τ
@@ -305,20 +304,19 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
   --   * The branches are still classified at synPos τ₁'/τ₂' but with the
   --     branch-context types degraded to □ (since matching failed).
   -- ============================================================
-  -- Note: mirrors mark⇑case⇑'s typing of branches at Γ (no binder), since
-  -- the matching failed and there's no payload type to add.
+  -- Note: mirrors mark⇑case⇑: each branch binds a payload of unknown type □.
   mscase₁⇑ : ∀ {n Γ n' Γ' e ě C Č e' ě' τ τ₁' τ₂' m}
              → n , Γ ⊢ e ↬ ě ⇑ τ
              → (∀ {τ₁ τ₂} → τ ⊔ □ + □ ≢ τ₁ + τ₂)
-             → n , Γ ⊢ C ↬ Č at synPos τ₁' ▷ n' , Γ' [ m ]
-             → n , Γ ⊢ e' ↬ ě' ⇑ τ₂'                                                                       →
+             → n , (□ ∷ Γ) ⊢ C ↬ Č at synPos τ₁' ▷ n' , Γ' [ m ]
+             → n , (□ ∷ Γ) ⊢ e' ↬ ě' ⇑ τ₂'                                                                       →
              n , Γ ⊢ case e of C ·₁ e' ↬ case (ě ⦅▸+⦆) of Č ·₁ ě' at synPos □ ▷ n' , Γ' [ m ]
 
   mscase₂⇑ : ∀ {n Γ n' Γ' e ě e' ě' C Č τ τ₁' τ₂' m}
              → n , Γ ⊢ e ↬ ě ⇑ τ
              → (∀ {τ₁ τ₂} → τ ⊔ □ + □ ≢ τ₁ + τ₂)
-             → n , Γ ⊢ e' ↬ ě' ⇑ τ₁'
-             → n , Γ ⊢ C ↬ Č at synPos τ₂' ▷ n' , Γ' [ m ]                                                →
+             → n , (□ ∷ Γ) ⊢ e' ↬ ě' ⇑ τ₁'
+             → n , (□ ∷ Γ) ⊢ C ↬ Č at synPos τ₂' ▷ n' , Γ' [ m ]                                                →
              n , Γ ⊢ case e of₂ e' · C ↬ case (ě ⦅▸+⦆) of₂ ě' · Č at synPos □ ▷ n' , Γ' [ m ]
 
   -- ============================================================
@@ -337,7 +335,7 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
              → n , (τ₁ ∷ Γ) ⊢ C ↬ Č at synPos τ₁' ▷ n' , Γ' [ m ]
              → n , (τ₂ ∷ Γ) ⊢ e' ↬ ě' ⇑ τ₂'
              → ¬ (τ₁' ~ τ₂')                                                                                →
-             n , Γ ⊢ case e of C ·₁ e' ↬ case ě of Č ·₁ ě' at synPos □ ▷ n' , Γ' [ m ]
+             n , Γ ⊢ case e of C ·₁ e' ↬ ⦅case ě of Č ·₁ ě' ≁ τ₁' , τ₂' ⦆ at synPos □ ▷ n' , Γ' [ m ]
 
   mscase₂≁ : ∀ {n Γ n' Γ' e ě e' ě' C Č τ τ₁ τ₂ τ₁' τ₂' m}
              → n , Γ ⊢ e ↬ ě ⇑ τ
@@ -345,7 +343,7 @@ data _,_⊢_↬_at_▷_,_[_] : ℕ → Assms → Ctx → MCtx → Position → �
              → n , (τ₁ ∷ Γ) ⊢ e' ↬ ě' ⇑ τ₁'
              → n , (τ₂ ∷ Γ) ⊢ C ↬ Č at synPos τ₂' ▷ n' , Γ' [ m ]
              → ¬ (τ₁' ~ τ₂')                                                                                →
-             n , Γ ⊢ case e of₂ e' · C ↬ case ě of₂ ě' · Č at synPos □ ▷ n' , Γ' [ m ]
+             n , Γ ⊢ case e of₂ e' · C ↬ ⦅case ě of₂ ě' · Č ≁ τ₁' , τ₂' ⦆ at synPos □ ▷ n' , Γ' [ m ]
 
   -- Case — analysis: focus on left/right branch (no mark)
   macase₀  : ∀ {n Γ n' Γ' C Č e₁ ě₁ e₂ ě₂ τ τ₀ τ₁ τ₂ m}
@@ -650,8 +648,8 @@ mutual
   mplug-decompose-syn (case₀ C of e₁ · e₂) (mark⇑case≁ d₀ eq d₁ d₂ ¬con)
     with mplug-decompose-syn C d₀
   ... | ě , Č , _ , _ , _ , cls , ft , feq =
-        ě , (case₀ Č of _ · _) , _ , _ , _ , mscase₀≁ cls eq d₁ d₂ ¬con , ft
-        , cong (λ x → case x of _ · _) feq
+        ě , (⦅case₀ Č of _ · _ ≁ _ , _ ⦆) , _ , _ , _ , mscase₀≁ cls eq d₁ d₂ ¬con , ft
+        , cong (λ x → ⦅case x of _ · _ ≁ _ , _ ⦆) feq
 
   mplug-decompose-syn (case e₀ of C ·₁ e₂) (mark⇑case d₀ eq d₁ d₂ con)
     with mplug-decompose-syn C d₁
@@ -666,8 +664,8 @@ mutual
   mplug-decompose-syn (case e₀ of C ·₁ e₂) (mark⇑case≁ d₀ eq d₁ d₂ ¬con)
     with mplug-decompose-syn C d₁
   ... | ě , Č , _ , _ , _ , cls , ft , feq =
-        ě , (case _ of Č ·₁ _) , _ , _ , _ , mscase₁≁ d₀ eq cls d₂ ¬con , ft
-        , cong (λ x → case _ of x · _) feq
+        ě , (⦅case _ of Č ·₁ _ ≁ _ , _ ⦆) , _ , _ , _ , mscase₁≁ d₀ eq cls d₂ ¬con , ft
+        , cong (λ x → ⦅case _ of x · _ ≁ _ , _ ⦆) feq
 
   mplug-decompose-syn (case e₀ of₂ e₁ · C) (mark⇑case d₀ eq d₁ d₂ con)
     with mplug-decompose-syn C d₂
@@ -682,8 +680,8 @@ mutual
   mplug-decompose-syn (case e₀ of₂ e₁ · C) (mark⇑case≁ d₀ eq d₁ d₂ ¬con)
     with mplug-decompose-syn C d₂
   ... | ě , Č , _ , _ , _ , cls , ft , feq =
-        ě , (case _ of₂ _ · Č) , _ , _ , _ , mscase₂≁ d₀ eq d₁ cls ¬con , ft
-        , cong (λ x → case _ of _ · x) feq
+        ě , (⦅case _ of₂ _ · Č ≁ _ , _ ⦆) , _ , _ , _ , mscase₂≁ d₀ eq d₁ cls ¬con , ft
+        , cong (λ x → ⦅case _ of _ · x ≁ _ , _ ⦆) feq
 
   mplug-decompose-syn (π₁ C) (mark⇑π₁ d eq)
     with mplug-decompose-syn C d

@@ -34,6 +34,7 @@ erase (ě ⦅▸∀⦆)             = erase ě
 erase (ě ⦅~⇒⦆)             = erase ě
 erase (ě ⦅~+⦆)             = erase ě
 erase (ě ⦅~×⦆)             = erase ě
+erase ⦅case ě of ě₁ · ě₂ ≁ _ , _ ⦆ = case erase ě of erase ě₁ · erase ě₂
 
 -- Mark erasure extends pointwise to one-hole contexts.  Wrappers disappear,
 -- while the unique hole and the underlying syntactic decomposition are
@@ -64,3 +65,6 @@ eraseCtx (Č K.⦅▸×⦆) = eraseCtx Č
 eraseCtx (Č K.⦅▸∀⦆) = eraseCtx Č
 eraseCtx (Č K.⦅~⇒⦆) = eraseCtx Č
 eraseCtx (Č K.⦅~+⦆) = eraseCtx Č
+eraseCtx (K.⦅case₀ Č of ě₁ · ě₂ ≁ _ , _ ⦆) = C.case₀ eraseCtx Č of erase ě₁ · erase ě₂
+eraseCtx (K.⦅case ě₀ of Č ·₁ ě₂ ≁ _ , _ ⦆) = C.case erase ě₀ of eraseCtx Č ·₁ erase ě₂
+eraseCtx (K.⦅case ě₀ of₂ ě₁ · Č ≁ _ , _ ⦆) = C.case erase ě₀ of₂ erase ě₁ · eraseCtx Č

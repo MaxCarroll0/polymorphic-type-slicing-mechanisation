@@ -104,8 +104,8 @@ mutual
     mark⇑case⇑ : ∀ {n Γ e e₁ e₂ ě ě₁ ě₂ τ τ₁' τ₂'} →
                    n , Γ ⊢ e ↬ ě ⇑ τ →
                    (∀ {τ₁ τ₂} → τ ⊔ □ + □ ≢ τ₁ + τ₂) →
-                   n , Γ ⊢ e₁ ↬ ě₁ ⇑ τ₁' →
-                   n , Γ ⊢ e₂ ↬ ě₂ ⇑ τ₂' →
+                   n , (□ ∷ Γ) ⊢ e₁ ↬ ě₁ ⇑ τ₁' →
+                   n , (□ ∷ Γ) ⊢ e₂ ↬ ě₂ ⇑ τ₂' →
                    n , Γ ⊢ case e of e₁ · e₂ ↬ case (ě ⦅▸+⦆) of ě₁ · ě₂ ⇑ □
 
     -- Synthesis case with matched sum but inconsistent branch types
@@ -115,11 +115,11 @@ mutual
                    n , (τ₁ ∷ Γ) ⊢ e₁ ↬ ě₁ ⇑ τ₁' →
                    n , (τ₂ ∷ Γ) ⊢ e₂ ↬ ě₂ ⇑ τ₂' →
                    ¬ (τ₁' ~ τ₂') →
-                   n , Γ ⊢ case e of e₁ · e₂ ↬ case ě of ě₁ · ě₂ ⇑ □
+                   n , Γ ⊢ case e of e₁ · e₂ ↬ ⦅case ě of ě₁ · ě₂ ≁ τ₁' , τ₂' ⦆ ⇑ □
 
     -- Analysis-only forms in synthesis position
     mark⇑λ⇒   : ∀ {n Γ e ě} →
-                   n , Γ ⊢ e ↬ ě ⇓ □ →
+                   n , (□ ∷ Γ) ⊢ e ↬ ě ⇓ □ →
                    n , Γ ⊢ λ⇒ e ↬ (λ⇒ ě) ⦅~⇒⦆ ⇑ □
 
     -- Sum injections synthesise τ + □ / □ + τ where focus synthesises τ
@@ -152,7 +152,7 @@ mutual
 
     mark⇓λ⇑    : ∀ {n Γ e ě τ} →
                    (∀ {τ₁ τ₂} → τ ⊔ □ ⇒ □ ≢ τ₁ ⇒ τ₂) →
-                   n , Γ ⊢ e ↬ ě ⇓ □ →
+                   n , (□ ∷ Γ) ⊢ e ↬ ě ⇓ □ →
                    n , Γ ⊢ λ⇒ e ↬ (λ⇒ ě) ⦅~⇒⦆ ⇓ τ
 
     mark⇓λ:    : ∀ {n Γ e ě τ τ₁ τ₁' τ₂} →

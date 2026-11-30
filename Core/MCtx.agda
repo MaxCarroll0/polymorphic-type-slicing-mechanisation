@@ -47,6 +47,9 @@ data MCtx : Set where
   _⦅▸∀⦆            : MCtx → MCtx                  -- Expected ∀ type       (mark⇑<>⇑)
   _⦅~⇒⦆            : MCtx → MCtx                  -- Lambda in non-arrow   (mark⇑λ⇒, mark⇓λ⇑)
   _⦅~+⦆            : MCtx → MCtx                  -- Injection in non-sum  (mark⇑ι₁, mark⇑ι₂)
+  ⦅case₀_of_·_≁_,_⦆ : MCtx → MExp → MExp → Typ → Typ → MCtx -- Inconsistent branches; hole in scrutinee (mark⇑case≁)
+  ⦅case_of_·₁_≁_,_⦆ : MExp → MCtx → MExp → Typ → Typ → MCtx -- Inconsistent branches; hole in left branch (mark⇑case≁)
+  ⦅case_of₂_·_≁_,_⦆ : MExp → MExp → MCtx → Typ → Typ → MCtx -- Inconsistent branches; hole in right branch (mark⇑case≁)
 
 infixr 5  λ:_⇒_
 infixr 5  λ⇒_
@@ -82,3 +85,6 @@ mplug (C ⦅▸×⦆)           ě = (mplug C ě) ⦅▸×⦆
 mplug (C ⦅▸∀⦆)           ě = (mplug C ě) ⦅▸∀⦆
 mplug (C ⦅~⇒⦆)           ě = (mplug C ě) ⦅~⇒⦆
 mplug (C ⦅~+⦆)           ě = (mplug C ě) ⦅~+⦆
+mplug (⦅case₀ C of ě₁ · ě₂ ≁ τ₁ , τ₂ ⦆)  ě = ⦅case mplug C ě of ě₁ · ě₂ ≁ τ₁ , τ₂ ⦆
+mplug (⦅case ě₀ of C ·₁ ě₂ ≁ τ₁ , τ₂ ⦆)   ě = ⦅case ě₀ of mplug C ě · ě₂ ≁ τ₁ , τ₂ ⦆
+mplug (⦅case ě₀ of₂ ě₁ · C ≁ τ₁ , τ₂ ⦆)  ě = ⦅case ě₀ of ě₁ · mplug C ě ≁ τ₁ , τ₂ ⦆

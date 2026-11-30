@@ -157,7 +157,7 @@ mutual
 
   -- Analysis-only forms in synthesis position
   mark-total-syn Γ (λ⇒ e) (wfaλ⇒ wfe)
-    with mark-total-ana Γ e T□ wfe
+    with mark-total-ana (T□ ∷ Γ) e T□ wfe
   ...  | ě , d     = (λ⇒ ě) ⦅~⇒⦆ , T□ , mark⇑λ⇒ d
   mark-total-syn Γ (ι₁ e) (wfaι₁ wfe)
     with mark-total-syn Γ e wfe
@@ -226,7 +226,7 @@ mutual
   ... | ě , τ , d
       with match+ (τ ⊔ T□ + T□)
   ...    | no ¬m
-         with mark-total-syn Γ e₁ wf₁ | mark-total-syn Γ e₂ wf₂
+         with mark-total-syn (T□ ∷ Γ) e₁ wf₁ | mark-total-syn (T□ ∷ Γ) e₂ wf₂
   ...       | ě₁ , _ , d₁             | ě₂ , _ , d₂
               = (case (ě ⦅▸+⦆) of ě₁ · ě₂) , T□
                 , mark⇑case⇑ d (¬match₃ ¬m) d₁ d₂
@@ -238,7 +238,7 @@ mutual
              with τ₁' ~? τ₂'
   ...           | yes c = (case ě of ě₁ · ě₂) , (τ₁' ⊔ τ₂')
                           , mark⇑case d eq d₁ d₂ c
-  ...           | no ¬c = (case ě of ě₁ · ě₂) , T□
+  ...           | no ¬c = (⦅case ě of ě₁ · ě₂ ≁ τ₁' , τ₂' ⦆) , T□
                           , mark⇑case≁ d eq d₁ d₂ ¬c
 
   -- analysis
@@ -252,7 +252,7 @@ mutual
   ...     | ě , d = λ⇒ ě , mark⇓λ eq d
   mark-total-ana Γ (λ⇒ e) τ (wfaλ⇒ wfe)
        | no ¬m
-       with mark-total-ana Γ e T□ wfe
+       with mark-total-ana (T□ ∷ Γ) e T□ wfe
   ...     | ě , d = (λ⇒ ě) ⦅~⇒⦆ , mark⇓λ⇑ (¬match₂ ¬m) d
 
   -- Subsumption
